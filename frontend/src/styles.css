@@ -890,6 +890,11 @@ input[type='radio'] {
   width: 100%;
 }
 
+.explanation {
+  margin-top: 0.75rem;
+  max-width: 42rem;
+}
+
 .wrong-note {
   margin-top: 0.5rem;
   color: var(--wrong);

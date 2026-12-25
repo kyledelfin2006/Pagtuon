@@ -115,10 +115,12 @@ test('a right answer waits for Continue, then shows the lesson', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Check answers' }))
   expect(await screen.findByText(/One answer is wrong/)).toBeInTheDocument()
 
-  quiz.mockResolvedValueOnce({ passed: true, wrongQuestionIds: [] })
+  quiz.mockResolvedValueOnce({ passed: true, wrongQuestionIds: [], explanations: { q1: 'B is right.' } })
   vi.mocked(api.scenario).mockResolvedValue({ ...scenario, currentStep: { ...pick, id: 'next', question: 'Next one?' } })
   await userEvent.click(screen.getByRole('radio', { name: 'B' }))
   await userEvent.click(screen.getByRole('button', { name: 'Check answers' }))
+  expect(await screen.findByText('B is right.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
   expect(await screen.findByText('Next one?')).toBeInTheDocument()
 })
 

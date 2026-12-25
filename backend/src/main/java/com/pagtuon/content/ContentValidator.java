@@ -67,6 +67,7 @@ class ContentValidator {
             validId("id", question.id());
             check(questionIds.add(question.id()), "the id is used twice");
             text("question", question.question());
+            text("explanation", question.explanation());
             question.choices().forEach(choice -> text("every choice", choice));
             check(question.choices().size() >= 2, "at least two choices are needed");
             check(question.answer() != null && question.answer() >= 0 && question.answer() < question.choices().size(),

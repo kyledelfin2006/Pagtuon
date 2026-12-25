@@ -1,7 +1,9 @@
 {
   "id": "first-lesson", "module": "module-one", "title": "First lesson", "order": 1, "body": "first-lesson.md",
   "quickCheck": [
-    { "id": "q1", "question": "Pick B", "choices": ["A", "B"], "answer": 1 },
-    { "id": "q2", "question": "Pick A", "choices": ["A", "B"], "answer": 0 }
+    { "id": "q1", "question": "Pick B", "choices": ["A", "B"], "answer": 1,
+      "explanation": "SECRET explanation q1" },
+    { "id": "q2", "question": "Pick A", "choices": ["A", "B"], "answer": 0,
+      "explanation": "SECRET explanation q2" }
   ]
 }

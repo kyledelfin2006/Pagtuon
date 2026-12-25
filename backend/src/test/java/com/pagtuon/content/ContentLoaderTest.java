@@ -53,6 +53,7 @@ class ContentLoaderTest {
                 arguments(LESSON, "first-lesson.md", "missing.md", "the file missing.md is missing"),
                 arguments(LESSON, "first-lesson.md", "../../../secret.md", "body must be the name of a .md file"),
                 arguments(LESSON, "\"answer\": 1", "\"answer\": 2", "answer must be the index"),
+                arguments(LESSON, "SECRET explanation q1", " ", "explanation is missing"),
                 arguments(LESSON, "\"id\": \"q2\"", "\"id\": \"q1\"", "the id is used twice"),
                 arguments("lessons/second-lesson.json", "module-two", "module-one", "has order 1"),
                 arguments(SCENARIO, "\"id\": \"first\"", "\"id\": \"second\"", "'second' is already used"),

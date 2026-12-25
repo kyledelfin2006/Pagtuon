@@ -5,7 +5,9 @@
   "order": 1,
   "body": "http-status-codes.md",
   "quickCheck": [
-    { "id": "q1", "question": "Which range means the client's request was the problem?", "choices": ["2xx", "4xx", "5xx"], "answer": 1 },
-    { "id": "q2", "question": "Which range means the server failed?", "choices": ["2xx", "4xx", "5xx"], "answer": 2 }
+    { "id": "q1", "question": "Which range means the client's request was the problem?", "choices": ["2xx", "4xx", "5xx"], "answer": 1,
+      "explanation": "4xx tells the caller to change something, such as the request, the login or the balance." },
+    { "id": "q2", "question": "Which range means the server failed?", "choices": ["2xx", "4xx", "5xx"], "answer": 2,
+      "explanation": "5xx tells the caller that the fault is not theirs, and tells your team to look at it." }
   ]
 }

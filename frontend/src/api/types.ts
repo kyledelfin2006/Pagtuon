@@ -63,7 +63,12 @@ export type Lesson = {
   passed: boolean
 }
 
-export type QuizResult = { passed: boolean; wrongQuestionIds: string[] }
+export type QuizResult = {
+  passed: boolean
+  wrongQuestionIds: string[]
+  /** By question id. Only sent once every answer is right. */
+  explanations?: Record<string, string>
+}
 
 export type Progress = {
   totalXp: number

@@ -66,9 +66,11 @@ public class LessonService {
                 .filter(question -> !question.answer().equals(answers.get(question.id())))
                 .map(QuizQuestion::id)
                 .toList();
-        if (wrong.isEmpty()) {
-            quizPasses.insertIfAbsent(userId, lessonId);
+        if (!wrong.isEmpty()) {
+            return new QuizResult(false, wrong, null);
         }
-        return new QuizResult(wrong.isEmpty(), wrong);
+        quizPasses.insertIfAbsent(userId, lessonId);
+        return new QuizResult(true, wrong, lesson.quickCheck().stream()
+                .collect(Collectors.toMap(QuizQuestion::id, QuizQuestion::explanation)));
     }
 }
