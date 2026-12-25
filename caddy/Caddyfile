@@ -1,0 +1,10 @@
+# Caddy is the only part visitors connect to. SITE_ADDRESS decides how:
+#   :80              plain HTTP, for the demo
+#   pagtuon.example  HTTPS for that domain, with a certificate that Caddy gets and renews by itself
+{$SITE_ADDRESS} {
+	# Browsers ignore this over plain HTTP. ">" replaces the header if the API already set one.
+	header >Strict-Transport-Security "max-age=31536000"
+
+	# Caddy replaces any X-Forwarded-For the visitor sent with the address they really connected from.
+	reverse_proxy web:8080
+}

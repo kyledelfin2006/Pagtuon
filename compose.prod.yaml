@@ -1,4 +1,4 @@
-# Production: only the web app can be reached, and everything restarts by itself. Use it with compose.yaml.
+# Production: only Caddy can be reached, over HTTPS, and everything restarts by itself. Use it with compose.yaml.
 # The values here are fixed on purpose, so a mistake in .env cannot turn a protection off.
 
 # A separate name gives production its own containers and its own database volume, never the demo's.
@@ -23,3 +23,13 @@ services:
       SESSION_COOKIE_SECURE: "true"
 
   web: *service
+
+  caddy:
+    <<: *service
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env to the domain of the site}
+    ports:
+      # Port 80 redirects to HTTPS and is used to get the certificate.
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

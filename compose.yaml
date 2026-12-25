@@ -39,10 +39,8 @@ services:
       retries: 24
 
   web:
+    # Publish no port here: nginx trusts the visitor address it is given, so only Caddy may reach it.
     build: frontend
-    # Only this computer can connect. In production, an HTTPS proxy on the same server passes visitors on to it.
-    ports:
-      - "127.0.0.1:${WEB_PORT:-3000}:8080"
     depends_on:
       api:
         condition: service_healthy
@@ -52,5 +50,31 @@ services:
       timeout: 3s
       retries: 12
 
+  # The front door. Each environment sets SITE_ADDRESS and the ports.
+  caddy:
+    image: caddy:2.11-alpine
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  default:
+    # Otherwise Docker hides the address of visitors who use IPv6, and they would all share one rate limit.
+    enable_ipv6: true
+
 volumes:
   db-data:
+  # Holds the HTTPS certificates.
+  caddy-data:
+  caddy-config:

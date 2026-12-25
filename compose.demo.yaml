@@ -12,3 +12,10 @@ services:
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
+
+  caddy:
+    environment:
+      # Plain HTTP: a trusted certificate needs a public domain.
+      SITE_ADDRESS: ":80"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:80"

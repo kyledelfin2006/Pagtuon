@@ -36,12 +36,14 @@ your own account, which is always a learner. The passwords are public, so produc
 | `compose.demo.yaml` | Demo: trying things out and reproducing problems on your own computer |
 | `compose.prod.yaml` | Production |
 
-Both environments run the same images and differ only here:
+Both run the same four services: `caddy` (the front door), `web` (nginx with the web app), `api` and `db`. They differ
+only here:
 
 | | Demo | Production |
 |---|---|---|
 | Demo accounts | Yes | Never |
-| Ports open on the computer | Web app 3000, API 8080, database 5433 | Web app 3000 |
+| Address | http://localhost:3000 | Your domain, over HTTPS |
+| Open ports | 3000, 8080 (API) and 5433 (database), only to this computer | 80 and 443, to everyone |
 | Restarts by itself after a crash or reboot | No | Yes |
 | Log files | Not limited | Limited in size |
 | Database volume | `pagtuon_db-data` | `pagtuon-prod_db-data` |
@@ -51,22 +53,19 @@ your `.env` is older, copy the `COMPOSE_PATH_SEPARATOR` and `COMPOSE_FILE` lines
 
 ### Run production
 
-1. On the server, copy `.env.example` to `.env`, set a strong `POSTGRES_PASSWORD`, and change this line:
+You need a server with Docker 27 or newer, and a domain.
+
+1. Point the domain's DNS record at the server, and open ports 80 and 443 in its firewall.
+2. On the server, copy `.env.example` to `.env`, set a strong `POSTGRES_PASSWORD`, and set these two lines:
 
    ```
    COMPOSE_FILE=compose.yaml:compose.prod.yaml
+   SITE_ADDRESS=your-domain.example
    ```
 
-2. Start it with `docker compose up -d --build`. The everyday commands below now apply to production.
-3. The web app listens only on the server itself, so put a proxy with HTTPS in front of port 3000. First set up the
-   realip module in `frontend/nginx/default.conf`; otherwise all visitors share one address and one rate limit.
+3. Start it with `docker compose up -d --build`. Caddy gets an HTTPS certificate for the domain and keeps it renewed.
 
-To try production on your own computer while the demo runs, choose the files in the command and use another port. In
-PowerShell:
-
-```powershell
-$env:WEB_PORT=3100; docker compose -f compose.yaml -f compose.prod.yaml up -d --build; Remove-Item Env:WEB_PORT
-```
+The everyday commands below now apply to production. There, `docker compose down -v` deletes the certificates too.
 
 ## Everyday commands
 
@@ -86,7 +85,7 @@ You need Java 25, Node 24 and Docker. On Windows use `.\mvnw.cmd` in place of `.
 1. Start only the database. The API in Docker must be stopped, because both use port 8080.
 
    ```
-   docker compose stop api web
+   docker compose stop caddy web api
    docker compose up -d db
    ```
 

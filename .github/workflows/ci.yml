@@ -66,13 +66,15 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Write a throwaway .env
         run: sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
-      - name: Check that .env cannot turn on demo users or insecure cookies in production
+      - name: Check that production publishes only Caddy, and that .env cannot weaken it
         env:
           DEMO_USERS: "true"
           SESSION_COOKIE_SECURE: "false"
+          SITE_ADDRESS: pagtuon.example
         run: |
           docker compose -f compose.yaml -f compose.prod.yaml config --format json |
-            jq -e '.services.api.environment | .DEMO_USERS == "false" and .SESSION_COOKIE_SECURE == "true"'
+            jq -e '(.services.api.environment | .DEMO_USERS == "false" and .SESSION_COOKIE_SECURE == "true")
+              and ([.services | to_entries[] | select(.value.ports) | .key] == ["caddy"])'
       - name: Build the images, start the demo and wait until it is healthy
         run: docker compose up --build --wait
       - name: Play scenario 001 in a browser

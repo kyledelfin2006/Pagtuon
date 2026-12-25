@@ -7,9 +7,9 @@ How the MVP is built and why, written to be studied next to the code. Section 9 
 ## 1. Architecture
 
 ```
-Browser ──> web (nginx: React files, proxies /api) ──> api (Spring Boot) ──> db (PostgreSQL)
-                                                          │
-                                                          └── content/ JSON + Markdown, read once at startup
+Browser ──> caddy (HTTPS) ──> web (nginx: React files, proxies /api) ──> api (Spring Boot) ──> db (PostgreSQL)
+                                                                            │
+                                                                            └── content/ JSON + Markdown, read once at startup
 ```
 
 One Spring Boot application, split into packages by feature. Three ideas explain most of the design:
@@ -64,6 +64,7 @@ pagtuon/
   backend/     pom.xml, mvnw, .mvn/, Dockerfile, src/
   frontend/    src/, e2e/, nginx/, Dockerfile
   content/backend/lessons/ and scenarios/
+  caddy/       Caddyfile
   docs/architecture.md
   compose.yaml   compose.demo.yaml   compose.prod.yaml
   .env (ignored)   .env.example   .gitignore   .dockerignore
@@ -85,7 +86,7 @@ One `.env` file at the repository root holds local settings. It is used everywhe
 - Spring Boot reads the same file when run from IntelliJ or Maven, through `spring.config.import` with `optional:file:.env[.properties]` and `optional:file:../.env[.properties]`. Real environment variables take priority, which is what production will use.
 - Tests need no `.env`, because Testcontainers supplies the database connection. CI writes a throwaway `.env` with a random password.
 
-Variables: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (5433, so it does not clash with a PostgreSQL you already run), `WEB_PORT`, `API_PORT`, `SESSION_COOKIE_SECURE`, `DEMO_USERS`, `CONTENT_PATH`, and `COMPOSE_FILE` with `COMPOSE_PATH_SEPARATOR`, which choose the environment.
+Variables: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (5433, so it does not clash with a PostgreSQL you already run), `WEB_PORT`, `API_PORT`, `SITE_ADDRESS` (production only), `SESSION_COOKIE_SECURE`, `DEMO_USERS`, `CONTENT_PATH`, and `COMPOSE_FILE` with `COMPOSE_PATH_SEPARATOR`, which choose the environment.
 
 ### Environments
 
@@ -93,6 +94,7 @@ Variables: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` 
 
 - Put a change in the base unless there is a reason for the environments to differ.
 - Production fixes `DEMO_USERS` and `SESSION_COOKIE_SECURE` in the file, so `.env` cannot weaken them. CI checks this.
+- Caddy is the only service visitors reach. The demo runs it over plain HTTP, because a trusted certificate needs a public domain; everything behind it is the same as in production.
 - Each environment has its own project name, so its own containers and database volume. Deleting the demo's data cannot touch production.
 
 ---
@@ -186,7 +188,7 @@ Details:
 - Passwords need at least 8 characters and at most 72 bytes, the BCrypt limit.
 - Wrong email and wrong password give the same 401.
 - Cookies are HttpOnly, Secure and SameSite=Lax. `SESSION_COOKIE_SECURE` defaults to true; Chrome and Firefox accept that on `http://localhost`, Safari does not.
-- Limits are properties: per IP, log in 10 per minute and registration 5 per hour; per account, 10 failed log ins in 15 minutes. nginx overwrites `X-Forwarded-For`, so clients cannot forge an address.
+- Limits are properties: per IP, log in 10 per minute and registration 5 per hour; per account, 10 failed log ins in 15 minutes. Caddy overwrites `X-Forwarded-For` with the address the visitor connected from. nginx accepts it only from private addresses and publishes no port, so clients cannot forge an address. IPv6 is on in the Docker network; without it, visitors using IPv6 would share one address.
 - Sessions and counters live in memory: a restart signs everyone out, and this suits one API instance.
 
 ### 3.4 `progress`
@@ -288,9 +290,9 @@ Display names are 1 to 50 characters without control characters. They are stored
 | Risk | What Pagtuon does |
 |---|---|
 | **A01 Broken access control** | Deny by default. User id comes only from the session, and no endpoint accepts one. Locked scenarios are checked on every write. `/api/admin/**` is admin only. CSRF tokens on every POST; no CORS. The server makes no outbound requests from user input, so there is no SSRF path |
-| **A02 Security misconfiguration** | Security headers, including `Referrer-Policy` and `Permissions-Policy`. Actuator exposes health only and nginx does not proxy it. No stack traces in errors. Containers run as non-root. The demo publishes the database and API on `127.0.0.1` only; production does not publish them |
+| **A02 Security misconfiguration** | Security headers, including `Referrer-Policy` and `Permissions-Policy`. Actuator exposes health only and nginx does not proxy it. No stack traces in errors. The API and nginx run as non-root; Caddy keeps only the permission to open ports 80 and 443. The demo publishes its ports on `127.0.0.1` only; production publishes only Caddy |
 | **A03 Supply chain failures** | Dependabot; `npm ci` with a lockfile; Trivy scans dependencies and images in CI and fails on fixable high or critical findings. GitHub Actions are pinned to commit SHAs with read-only permissions |
-| **A04 Cryptographic failures** | BCrypt at cost 12. Secrets only in `.env` or the environment. Secure cookies. HTTPS and HSTS are set up when a host is chosen |
+| **A04 Cryptographic failures** | BCrypt at cost 12. Secrets only in `.env` or the environment. Secure cookies. In production Caddy provides HTTPS, renews the certificate and sends HSTS |
 | **A05 Injection** | Bound parameters for all SQL, never string building. Validated request records with length limits. Lesson file paths cannot leave the lessons folder. XSS as above |
 | **A06 Insecure design** | Answers are never in response types. Grading and XP are server only. Row lock and unique constraints prevent double awards |
 | **A07 Authentication failures** | Limits per IP and per account. Same message and similar timing for unknown email and wrong password. New session id at log in, session destroyed at log out, 2-hour idle timeout, and 15 minutes for visitors who have not logged in |
