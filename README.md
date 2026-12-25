@@ -2,7 +2,7 @@
 
 Train for the job, not just the exam.
 
-Pagtuon teaches backend engineering through workplace scenarios. Learners read a group chat, look at the evidence,
+Pagtuon teaches software engineering concepts through workplace scenarios. Learners read a group chat, look at the evidence,
 fix the problem, and message their colleagues when they need a hint.
 
 ## Quick start
