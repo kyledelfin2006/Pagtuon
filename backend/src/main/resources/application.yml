@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: pagtuon
+  config:
+    # The same .env that Docker Compose uses. Real environment variables take priority.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    # logServerErrorDetail=false keeps row values, such as emails, out of error logs.
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:pagtuon}?logServerErrorDetail=false
+    username: ${POSTGRES_USER:pagtuon}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  transaction:
+    default-timeout: 10s
+  mvc:
+    # Resolved validation errors can contain the rejected value, for example a password.
+    log-resolved-exception: false
+
+server:
+  # Trust X-Forwarded-For only from private network addresses, which is where nginx runs.
+  forward-headers-strategy: native
+  shutdown: graceful
+  servlet:
+    session:
+      # For visitors who have not logged in. They only need a session for the CSRF token, and short sessions
+      # keep a flood of visitors from filling the memory. AuthController extends it at log in.
+      timeout: 15m
+      cookie:
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+pagtuon:
+  content:
+    path: ${CONTENT_PATH:}
+  rate-limit:
+    # Per IP address.
+    login:
+      max: 10
+      window: 1m
+    registration:
+      max: 5
+      window: 1h
+    # Per account.
+    failed-logins:
+      max: 10
+      window: 15m

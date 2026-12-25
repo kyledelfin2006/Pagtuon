@@ -1,0 +1,16 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  plugins: [react()],
+  // Inlined files become data: URLs, which the Content Security Policy blocks.
+  build: { assetsInlineLimit: 0 },
+  server: { proxy: { '/api': 'http://localhost:8080' } },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: 'src/test-setup.ts',
+    restoreMocks: true,
+    unstubGlobals: true,
+  },
+})

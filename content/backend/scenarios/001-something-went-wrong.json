@@ -1,0 +1,74 @@
+{
+  "id": "backend-001",
+  "track": "backend",
+  "title": "Something went wrong",
+  "skill": "Can return useful API errors",
+  "lessonId": "http-status-codes",
+  "lessonAfterStep": "diagnose",
+  "xp": 100,
+  "messages": [
+    { "from": "Aling Nena", "role": "Customer", "text": "My payment failed and it only says 'Something went wrong'. What do I do?" },
+    { "from": "Sir Ramon", "role": "CEO", "text": "It's payday. We can't look broken today." },
+    { "from": "Ma'am Reyes", "role": "Product Manager", "text": "Customers need to know why it failed and what to do next." },
+    { "from": "Kuya Migs", "role": "Senior Developer", "text": "Check the logs before you touch anything." }
+  ],
+  "evidence": [
+    { "type": "log", "content": "POST /payments 500 InsufficientBalanceException" }
+  ],
+  "start": "diagnose",
+  "steps": {
+    "diagnose": {
+      "type": "choice",
+      "question": "What is the actual problem?",
+      "choices": [
+        { "id": "a", "text": "The server is down", "correct": false, "feedback": "The server received the request and replied." },
+        { "id": "b", "text": "An expected case is returned as a server error", "correct": true, "feedback": "Right. A low balance isn't a server crash." }
+      ],
+      "next": "spot"
+    },
+    "spot": {
+      "type": "spot_bug",
+      "question": "Which line hides the real reason?",
+      "lines": [
+        "try {",
+        "  return ResponseEntity.ok(service.pay(request));",
+        "} catch (Exception e) {",
+        "  return ResponseEntity.status(500).body(\"Something went wrong\");",
+        "}"
+      ],
+      "correctLine": 4,
+      "feedback": {
+        "correct": "Yes. Every failure becomes the same 500 and the same message.",
+        "incorrect": "Look for where the response to the customer is decided."
+      },
+      "hints": [
+        { "from": "Kuya Migs", "text": "What does the customer actually receive?" }
+      ],
+      "next": "fix"
+    },
+    "fix": {
+      "type": "choice",
+      "question": "What should the API return for a low balance?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "What status code is in that log?" },
+        { "from": "Kuya Migs", "text": "Is this the server's fault or an expected situation?" },
+        { "from": "Kuya Migs", "text": "The request breaks a business rule. Which status fits?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "200 with an error message", "correct": false, "feedback": "The app would treat the payment as successful." },
+        { "id": "b", "text": "422 with a clear error code and message", "correct": true, "feedback": "Now the app can tell the customer what to do." },
+        { "id": "c", "text": "500 with a longer message", "correct": false, "feedback": "This still reports an expected case as a server failure." }
+      ],
+      "next": "transfer"
+    },
+    "transfer": {
+      "type": "choice",
+      "question": "A payment names a receiver account that doesn't exist. What fits best?",
+      "choices": [
+        { "id": "a", "text": "500, because the payment failed", "correct": false, "feedback": "The server did not break." },
+        { "id": "b", "text": "422 with the code RECEIVER_NOT_FOUND", "correct": true, "feedback": "Correct. The app can ask the customer to check the number." }
+      ],
+      "next": null
+    }
+  }
+}

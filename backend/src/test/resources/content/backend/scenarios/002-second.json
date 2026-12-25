@@ -1,0 +1,19 @@
+{
+  "id": "second", "track": "backend", "title": "Second scenario", "skill": "Skill two",
+  "lessonId": "second-lesson", "lessonAfterStep": "one", "xp": 100,
+  "messages": [ { "from": "Ana", "role": "Manager", "text": "Next problem" } ],
+  "evidence": [],
+  "start": "one",
+  "steps": {
+    "one": {
+      "type": "choice", "question": "One",
+      "choices": [ { "id": "a", "text": "Right", "correct": true, "feedback": "SECRET feedback one" } ],
+      "next": "two"
+    },
+    "two": {
+      "type": "choice", "question": "Two",
+      "choices": [ { "id": "a", "text": "Right", "correct": true, "feedback": "SECRET feedback two" } ],
+      "next": null
+    }
+  }
+}
