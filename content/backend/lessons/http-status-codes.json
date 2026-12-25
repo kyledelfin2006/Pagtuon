@@ -1,0 +1,11 @@
+{
+  "id": "http-status-codes",
+  "module": "rest-apis",
+  "title": "HTTP status codes",
+  "order": 1,
+  "body": "http-status-codes.md",
+  "quickCheck": [
+    { "id": "q1", "question": "Which range means the client's request was the problem?", "choices": ["2xx", "4xx", "5xx"], "answer": 1 },
+    { "id": "q2", "question": "Which range means the server failed?", "choices": ["2xx", "4xx", "5xx"], "answer": 2 }
+  ]
+}
