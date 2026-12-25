@@ -18,4 +18,15 @@ class RealContentTest {
         assertThat(first.messages()).extracting(Message::channel).containsOnly(Channel.GROUP);
         assertThat(catalog.markdown(catalog.lesson("http-status-codes"))).startsWith("# HTTP status codes");
     }
+
+    @Test
+    void theRestApiLessonsAreInTeachingOrder() {
+        ContentCatalog catalog = new ContentLoader().load(Path.of("..", "content"));
+
+        assertThat(catalog.lessons()).filteredOn(lesson -> lesson.module().equals("rest-apis"))
+                .extracting(Lesson::id)
+                .containsExactly("resource-oriented-design", "http-status-codes", "statelessness", "idempotency");
+        assertThat(catalog.lessons()).extracting(catalog::markdown)
+                .allSatisfy(text -> assertThat(text).contains("## The essentials", "## References"));
+    }
 }

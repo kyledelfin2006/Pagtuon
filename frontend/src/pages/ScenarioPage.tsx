@@ -130,7 +130,7 @@ function ScenarioPlayer({ id }: { id: string }) {
         {finished && <Finished xp={result.xpEarned!} skill={scenario.skill} />}
         {scenario.requiredLessonId && !result && (
           <>
-            <p className="lesson-intro">Read this lesson and pass the quick check to go on.</p>
+            <p className="lesson-intro">Read “The essentials” and pass the quick check to go on. The rest of the lesson goes deeper.</p>
             <LessonContent lessonId={scenario.requiredLessonId} onPassed={goOn} />
           </>
         )}

@@ -1,0 +1,37 @@
+{
+  "id": "idempotency",
+  "module": "rest-apis",
+  "title": "Idempotency",
+  "order": 4,
+  "body": "idempotency.md",
+  "quickCheck": [
+    {
+      "id": "q1",
+      "question": "A payment request times out. What does the app know?",
+      "choices": ["The payment failed", "The payment worked", "Neither: it may have failed or worked"],
+      "answer": 2,
+      "explanation": "The request, the work or only the reply may have been lost. From the outside, they look the same."
+    },
+    {
+      "id": "q2",
+      "question": "Which operation is idempotent?",
+      "choices": ["Set the address to 12 Mabini Street", "Take 500 pesos from the account", "Add a note to the list"],
+      "answer": 0,
+      "explanation": "Setting the same address again changes nothing more. The other two add up each time."
+    },
+    {
+      "id": "q3",
+      "question": "The app retries a payment after a timeout. Which idempotency key should it send?",
+      "choices": ["A new key", "The same key as before", "No key"],
+      "answer": 1,
+      "explanation": "The key stands for one payment. A new key would tell the server that this is a second payment."
+    },
+    {
+      "id": "q4",
+      "question": "When should the server save the key?",
+      "choices": ["Before charging the customer", "After charging the customer", "Only when the charge fails"],
+      "answer": 0,
+      "explanation": "If it saved the key afterwards, two copies arriving together could both charge first."
+    }
+  ]
+}

@@ -51,7 +51,7 @@ export function HowItWorks() {
               <strong>The screen.</strong> The chat gives you context. Use the evidence to answer the task.
             </li>
             <li>
-              <strong>Lessons.</strong> A scenario can pause for a lesson. Read it and pass the quick check to go on.
+              <strong>Lessons.</strong> A scenario can pause for a lesson. Read its essentials and pass the quick check to go on.
             </li>
             <li>
               <strong>XP.</strong> Hints can cost XP, and the button shows the price. Replays earn no XP.

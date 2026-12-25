@@ -1,0 +1,37 @@
+{
+  "id": "resource-oriented-design",
+  "module": "rest-apis",
+  "title": "Resource-oriented design",
+  "order": 1,
+  "body": "resource-oriented-design.md",
+  "quickCheck": [
+    {
+      "id": "q1",
+      "question": "Which request fits resource-oriented design best for reading customer 7?",
+      "choices": ["POST /getCustomer?id=7", "GET /customers/7", "GET /readCustomer/7"],
+      "answer": 1,
+      "explanation": "The URI names the thing and the method says what to do. The other two repeat the action in the URI."
+    },
+    {
+      "id": "q2",
+      "question": "What does the server send you when you read a payment?",
+      "choices": ["A representation of the payment", "The payment resource itself", "The database row"],
+      "answer": 0,
+      "explanation": "The resource stays on the server as a concept. What travels is a description of it, for example in JSON."
+    },
+    {
+      "id": "q3",
+      "question": "Why is GET /cancelPayment?id=81 dangerous?",
+      "choices": ["GET requests are slow", "GET can't have a query", "GET is meant for reading, so anything that opens the link could cancel the payment"],
+      "answer": 2,
+      "explanation": "Crawlers, previews and browsers may send a GET at any time, because it should change nothing."
+    },
+    {
+      "id": "q4",
+      "question": "Which request creates a payment when the server chooses its id?",
+      "choices": ["POST /payments", "GET /payments/new", "DELETE /payments"],
+      "answer": 0,
+      "explanation": "You send it to the collection. The server creates the item and tells you where it is."
+    }
+  ]
+}

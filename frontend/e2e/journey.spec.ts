@@ -85,6 +85,8 @@ test('a new user finishes scenario 001 with the keyboard, three hints and 50 XP'
   await page.keyboard.press('Space')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Space')
   await press(page, 'button', 'Check answers')
   await page.getByRole('button', { name: 'Continue' }).waitFor()
   await expectAccessible(page)

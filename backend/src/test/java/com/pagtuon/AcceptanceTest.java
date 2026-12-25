@@ -21,7 +21,7 @@ class AcceptanceTest extends IntegrationTest {
                 .isEqualTo("spot");
         assertThat(answer(learner, "spot", "line", 4).code()).isEqualTo("LESSON_REQUIRED");
         assertThat(learner.post("/api/lessons/http-status-codes/quiz",
-                Map.of("answers", Map.of("q1", 1, "q2", 2))).json().get("passed").asBoolean()).isTrue();
+                Map.of("answers", Map.of("q1", 1, "q2", 2, "q3", 0))).json().get("passed").asBoolean()).isTrue();
         assertThat(answer(learner, "spot", "line", 4).json().get("correct").asBoolean()).isTrue();
         for (int cost : List.of(10, 15, 25)) {
             JsonNode hint = learner.post("/api/scenarios/backend-001/hints", Map.of("stepId", "fix")).json();
