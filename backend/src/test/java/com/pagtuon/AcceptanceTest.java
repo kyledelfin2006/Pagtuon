@@ -41,6 +41,37 @@ class AcceptanceTest extends IntegrationTest {
     }
 
     @Test
+    void theScenariosUnlockInOrderAndCanAllBeFinished() {
+        ApiClient learner = newLearner();
+        assertThat(answer(learner, "backend-002", "diagnose", "choiceId", "c").status()).isEqualTo(403);
+
+        answer(learner, "diagnose", "choiceId", "b");
+        pass(learner, "http-status-codes", Map.of("q1", 1, "q2", 2, "q3", 0));
+        answer(learner, "spot", "line", 4);
+        answer(learner, "fix", "choiceId", "b");
+        assertThat(answer(learner, "transfer", "choiceId", "b").json().get("xpEarned").asInt()).isEqualTo(100);
+
+        answer(learner, "backend-002", "diagnose", "choiceId", "c");
+        pass(learner, "statelessness", Map.of("q1", 1, "q2", 0, "q3", 2, "q4", 0));
+        answer(learner, "backend-002", "spot", "line", 2);
+        answer(learner, "backend-002", "fix", "choiceId", "b");
+        assertThat(answer(learner, "backend-002", "transfer", "choiceId", "b").json().get("xpEarned").asInt())
+                .isEqualTo(100);
+
+        answer(learner, "backend-003", "diagnose", "choiceId", "c");
+        pass(learner, "idempotency", Map.of("q1", 2, "q2", 0, "q3", 1, "q4", 0));
+        answer(learner, "backend-003", "spot", "line", 5);
+        assertThat(answer(learner, "backend-003", "fix", "order", List.of("charge", "claim", "stop", "result"))
+                .json().get("correct").asBoolean()).isFalse();
+        answer(learner, "backend-003", "fix", "order", List.of("claim", "stop", "charge", "result"));
+        assertThat(answer(learner, "backend-003", "transfer", "choiceId", "c").json().get("xpEarned").asInt())
+                .isEqualTo(100);
+
+        pass(learner, "resource-oriented-design", Map.of("q1", 1, "q2", 0, "q3", 2, "q4", 0));
+        assertThat(learner.get("/api/me/progress").json().get("skills")).hasSize(3);
+    }
+
+    @Test
     void everythingExceptLogInNeedsASignedInUser() {
         ApiClient visitor = newClient().fetchCsrf();
 
@@ -55,6 +86,15 @@ class AcceptanceTest extends IntegrationTest {
     }
 
     private static Response answer(ApiClient learner, String stepId, String field, Object value) {
-        return learner.post("/api/scenarios/backend-001/answers", Map.of("stepId", stepId, field, value));
+        return answer(learner, "backend-001", stepId, field, value);
+    }
+
+    private static Response answer(ApiClient learner, String scenario, String stepId, String field, Object value) {
+        return learner.post("/api/scenarios/" + scenario + "/answers", Map.of("stepId", stepId, field, value));
+    }
+
+    private static void pass(ApiClient learner, String lesson, Map<String, Integer> answers) {
+        assertThat(learner.post("/api/lessons/" + lesson + "/quiz", Map.of("answers", answers))
+                .json().get("passed").asBoolean()).as(lesson).isTrue();
     }
 }

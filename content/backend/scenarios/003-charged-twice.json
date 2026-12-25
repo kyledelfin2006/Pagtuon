@@ -1,0 +1,87 @@
+{
+  "id": "backend-003",
+  "track": "backend",
+  "title": "Charged twice",
+  "skill": "Can make payments safe to retry",
+  "lessonId": "idempotency",
+  "lessonAfterStep": "diagnose",
+  "xp": 100,
+  "messages": [
+    { "from": "Aling Nena", "role": "Customer", "text": "I paid 500 pesos once, and you took 1,000!" },
+    { "from": "Ma'am Reyes", "role": "Product Manager", "text": "She tapped Pay once. The app was slow for 30 seconds, then it said the payment was sent." },
+    { "from": "Sir Ramon", "role": "CEO", "text": "Return her money now. Then make sure this can't happen again." },
+    { "from": "Kuya Migs", "role": "Senior Developer", "text": "Compare the two requests in the log. The key is a number the app makes up for each tap on Pay." }
+  ],
+  "evidence": [
+    { "type": "log", "content": "10:02:11  POST /payments  key 9b1d  amount 500  201 Created  pay_81  (client disconnected before the reply)\n10:02:41  POST /payments  key 9b1d  amount 500  201 Created  pay_82" }
+  ],
+  "start": "diagnose",
+  "steps": {
+    "diagnose": {
+      "type": "choice",
+      "question": "What happened?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Did the first payment fail, or did the app only not hear about it?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "The customer paid twice by accident", "correct": false, "feedback": "Both requests have the same key, so they come from one tap." },
+        { "id": "b", "text": "The first payment failed, so the app sent it again", "correct": false, "feedback": "It didn't fail. The log says 201 Created. Only the reply was lost." },
+        { "id": "c", "text": "The first payment worked, but its reply was lost and the app tried again", "correct": true, "feedback": "Right. After a timeout, the app can't tell a lost request from a lost reply." }
+      ],
+      "next": "spot"
+    },
+    "spot": {
+      "type": "spot_bug",
+      "question": "Which line lets a retry charge the customer again?",
+      "lines": [
+        "@PostMapping(\"/payments\")",
+        "ResponseEntity<Payment> pay(@RequestHeader(\"Idempotency-Key\") String key,",
+        "                            @RequestBody PaymentRequest request) {",
+        "  log.info(\"Payment request {}\", key);",
+        "  Payment payment = service.charge(request);",
+        "  return ResponseEntity.status(201).body(payment);",
+        "}"
+      ],
+      "correctLine": 5,
+      "feedback": {
+        "correct": "Yes. It charges every time, without checking whether this key was already used.",
+        "incorrect": "Look for the line that moves money. What does it check first?"
+      },
+      "hints": [
+        { "from": "Kuya Migs", "text": "The app sends a key. What do we do with it, apart from logging it?" }
+      ],
+      "next": "fix"
+    },
+    "fix": {
+      "type": "order_steps",
+      "question": "Put the server's steps in the right order, so that a retry never charges twice.",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Two copies of the request can arrive at the same moment. What must happen before any money moves?" },
+        { "from": "Kuya Migs", "text": "Let the database decide who is first. It can refuse a key it already has." },
+        { "from": "Kuya Migs", "text": "Save the key, stop if it was there, charge, then save the result." }
+      ],
+      "items": [
+        { "id": "charge", "text": "Charge the customer" },
+        { "id": "stop", "text": "If the key was already there, don't charge: answer from the first request" },
+        { "id": "result", "text": "Save the result next to the key" },
+        { "id": "claim", "text": "Save the key in the database, which accepts each key only once" }
+      ],
+      "correctOrder": ["claim", "stop", "charge", "result"],
+      "feedback": {
+        "correct": "Exactly. The database lets only one request through, and every retry gets the first answer.",
+        "incorrect": "Not safe yet. Think of two copies arriving together: only one may reach the charge."
+      },
+      "next": "transfer"
+    },
+    "transfer": {
+      "type": "choice",
+      "question": "A request arrives with a used key, but the amount is now 5,000 instead of 500. What fits best?",
+      "choices": [
+        { "id": "a", "text": "Charge 5,000, because the amount is different", "correct": false, "feedback": "The key promises that this is the same payment. Something is wrong in the app." },
+        { "id": "b", "text": "Return the result of the 500 payment", "correct": false, "feedback": "The app would believe that 5,000 was paid." },
+        { "id": "c", "text": "Refuse with 422 and say the key was used for another request", "correct": true, "feedback": "Correct. Nothing is charged, and the developers of the app can find their mistake." }
+      ],
+      "next": null
+    }
+  }
+}
