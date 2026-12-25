@@ -9,7 +9,8 @@ RUN ./mvnw -q -B -DskipTests package
 
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
-RUN adduser -S -D -H pagtuon
+# Security fixes that are newer than the base image.
+RUN apk upgrade --no-cache && adduser -S -D -H pagtuon
 COPY --from=build /src/target/pagtuon.jar app.jar
 COPY content content
 USER pagtuon
