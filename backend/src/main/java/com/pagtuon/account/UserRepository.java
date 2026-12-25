@@ -18,4 +18,12 @@ interface UserRepository extends Repository<User, Long> {
             INSERT INTO users (email, password_hash, display_name) VALUES (:email, :passwordHash, :displayName)
             ON CONFLICT (email) DO NOTHING""")
     int insertIfAbsent(String email, String passwordHash, String displayName);
+
+    /** Only for {@link DemoUsers}. Registration must never choose a role. */
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            INSERT INTO users (email, password_hash, display_name, role)
+            VALUES (:email, :passwordHash, :displayName, :role)
+            ON CONFLICT (email) DO NOTHING""")
+    int insertWithRoleIfAbsent(String email, String passwordHash, String displayName, String role);
 }

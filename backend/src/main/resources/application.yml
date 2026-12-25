@@ -44,6 +44,9 @@ management:
 pagtuon:
   content:
     path: ${CONTENT_PATH:}
+  demo-users:
+    # Accounts with public passwords, listed in the README. Only for your own computer.
+    enabled: ${DEMO_USERS:false}
   rate-limit:
     # Per IP address.
     login:

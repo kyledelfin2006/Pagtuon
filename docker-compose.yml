@@ -26,6 +26,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-pagtuon}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set a password}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      DEMO_USERS: ${DEMO_USERS:-false}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"

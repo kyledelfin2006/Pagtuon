@@ -13,7 +13,11 @@ import org.springframework.context.annotation.Import;
  * Subclasses share one running context.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "pagtuon.content.path=src/test/resources/content")
+        properties = {
+                "pagtuon.content.path=src/test/resources/content",
+                // A developer's .env may turn these on.
+                "pagtuon.demo-users.enabled=false"
+        })
 @Import(TestcontainersConfiguration.class)
 public abstract class IntegrationTest {
 

@@ -84,7 +84,7 @@ One `.env` file at the repository root holds local settings. It is used everywhe
 - Spring Boot reads the same file when run from IntelliJ or Maven, through `spring.config.import` with `optional:file:.env[.properties]` and `optional:file:../.env[.properties]`. Real environment variables take priority, which is what production will use.
 - Tests need no `.env`, because Testcontainers supplies the database connection. CI writes a throwaway `.env` with a random password.
 
-Variables: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (5433, so it does not clash with a PostgreSQL you already run), `WEB_PORT`, `API_PORT`, `SESSION_COOKIE_SECURE`, `CONTENT_PATH`.
+Variables: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (5433, so it does not clash with a PostgreSQL you already run), `WEB_PORT`, `API_PORT`, `SESSION_COOKIE_SECURE`, `DEMO_USERS`, `CONTENT_PATH`.
 
 ---
 
@@ -145,6 +145,7 @@ This is the same lesson scenario 001 teaches: name expected cases, log unexpecte
 | `SecurityConfig` | `securityFilterChain`, `passwordEncoder`, `authenticationManager`, `sessionAuthenticationStrategy` | Deny by default; JSON 401 and 403 responses |
 | `RateLimitFilter` | `doFilterInternal` | Counts per IP; returns 429 `RATE_LIMITED` |
 | `LoginAttemptLimiter` | `requireAllowed(email)`, `recordFailure`, `reset` | Counts failed log ins per account |
+| `DemoUsers` | `run` | With `DEMO_USERS=true`, creates the two demo accounts in the README at startup. Off by default |
 | `AttemptCounter` | `tryAcquire(key)`, `isExhausted(key)`, `reset(key)` | The fixed-window counter behind both, in a Caffeine cache |
 
 **Roles:** `enum Role { USER, ADMIN }`, stored in `users.role`.
@@ -152,7 +153,7 @@ This is the same lesson scenario 001 teaches: name expected cases, log unexpecte
 | Role | Gets it by | Can do in the MVP |
 |---|---|---|
 | `USER` | Registering; always the default | Everything in the spec, on their own progress only |
-| `ADMIN` | A database update (below) | The same as a user, plus access to `/api/admin/**`, which has no endpoints yet |
+| `ADMIN` | A database update (below), or the demo admin account | The same as a user, plus access to `/api/admin/**`, which has no endpoints yet |
 
 - `RegisterRequest` has no role field, and a request that sends one is still registered as `USER`, so nobody can make themselves an admin.
 - `CurrentUser.getAuthorities()` returns `ROLE_USER` or `ROLE_ADMIN`. `SecurityConfig` restricts `/api/admin/**` to admins, so later admin features are protected from the start.
@@ -331,6 +332,7 @@ Display names are 1 to 50 characters without control characters. They are stored
 | `ContentLoaderTest` | Every way to break a content file is caught, and stops startup |
 | `RealContentTest` | The published content is valid |
 | `AccountTest` | Log in, CSRF, cookies, headers, roles, rate limits, nothing secret in the logs |
+| `DemoUsersTest` | The accounts in the README can log in with the right role, and restarting does not duplicate them |
 | `ScenarioTest` | A full playthrough, XP, replays, simultaneous submits, two users kept apart |
 | `LessonTest` | Quick checks and retries |
 | `LeakTest` | No response holds answers, feedback or hints that were not earned |

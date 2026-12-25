@@ -111,6 +111,12 @@ class AccountTest extends IntegrationTest {
     }
 
     @Test
+    void demoUsersDoNotExistWhenTurnedOff() {
+        assertThat(jdbc.sql("SELECT count(*) FROM users WHERE email LIKE '%@pagtuon.test'")
+                .query(Integer.class).single()).isZero();
+    }
+
+    @Test
     void unknownEmailAndWrongPasswordLookTheSame() {
         String email = register(newClient(), newEmail());
         ApiClient client = newClient().fetchCsrf();
