@@ -5,6 +5,7 @@ import com.pagtuon.common.SecurityEventLogger;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.time.Duration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,6 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth")
 class AuthController {
+
+    private static final Duration SESSION_TIMEOUT = Duration.ofHours(2);
 
     private final AccountService accounts;
     private final AuthenticationManager authenticationManager;
@@ -76,6 +79,7 @@ class AuthController {
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         contextRepository.saveContext(context, request, response);
+        request.getSession().setMaxInactiveInterval((int) SESSION_TIMEOUT.toSeconds());
 
         CurrentUser user = (CurrentUser) authentication.getPrincipal();
         events.loggedIn(user.id(), request);

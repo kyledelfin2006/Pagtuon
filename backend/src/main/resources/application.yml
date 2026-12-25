@@ -27,7 +27,9 @@ server:
   shutdown: graceful
   servlet:
     session:
-      timeout: 2h
+      # For visitors who have not logged in. They only need a session for the CSRF token, and short sessions
+      # keep a flood of visitors from filling the memory. AuthController extends it at log in.
+      timeout: 15m
       cookie:
         http-only: true
         secure: ${SESSION_COOKIE_SECURE:true}

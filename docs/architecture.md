@@ -283,7 +283,7 @@ Display names are 1 to 50 characters without control characters. They are stored
 | **A04 Cryptographic failures** | BCrypt at cost 12. Secrets only in `.env` or the environment. Secure cookies. HTTPS and HSTS are set up when a host is chosen |
 | **A05 Injection** | Bound parameters for all SQL, never string building. Validated request records with length limits. Lesson file paths cannot leave the lessons folder. XSS as above |
 | **A06 Insecure design** | Answers are never in response types. Grading and XP are server only. Row lock and unique constraints prevent double awards |
-| **A07 Authentication failures** | Limits per IP and per account. Same message and similar timing for unknown email and wrong password. New session id at log in, session destroyed at log out, 2-hour idle timeout |
+| **A07 Authentication failures** | Limits per IP and per account. Same message and similar timing for unknown email and wrong password. New session id at log in, session destroyed at log out, 2-hour idle timeout, and 15 minutes for visitors who have not logged in |
 | **A08 Integrity failures** | Strict JSON with a fixed list of step types and no open-ended deserialization. Content validated in CI and at startup. Flyway checksums detect edited migrations |
 | **A09 Logging and alerting failures** | `SecurityEventLogger` records log ins, failures, rate limits and refused access as structured JSON, which also blocks forged log lines. Passwords, tokens, session ids, emails and answers are never logged. Alerting waits for a host |
 | **A10 Exceptional conditions** | One error handler with generic 500s. Failures roll back the transaction and refuse access. Request bodies are capped at 64 KB and transactions at 10 seconds |
