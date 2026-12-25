@@ -3,6 +3,7 @@
   "track": "backend",
   "title": "Something went wrong",
   "skill": "Can return useful API errors",
+  "difficulty": "beginner",
   "lessonId": "http-status-codes",
   "lessonAfterStep": "diagnose",
   "xp": 100,

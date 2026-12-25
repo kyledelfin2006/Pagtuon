@@ -1,5 +1,5 @@
 {
-  "id": "first", "track": "backend", "title": "First scenario", "skill": "Skill one",
+  "id": "first", "track": "backend", "title": "First scenario", "skill": "Skill one", "difficulty": "beginner",
   "lessonId": "first-lesson", "lessonAfterStep": "pick", "xp": 100,
   "messages": [
     { "from": "Ana", "role": "Manager", "text": "Said to everyone" },

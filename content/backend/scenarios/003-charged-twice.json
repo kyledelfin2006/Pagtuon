@@ -3,6 +3,7 @@
   "track": "backend",
   "title": "Charged twice",
   "skill": "Can make payments safe to retry",
+  "difficulty": "intermediate",
   "lessonId": "idempotency",
   "lessonAfterStep": "diagnose",
   "xp": 100,

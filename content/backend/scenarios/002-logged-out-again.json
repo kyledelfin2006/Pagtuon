@@ -3,6 +3,7 @@
   "track": "backend",
   "title": "Logged out again",
   "skill": "Can keep an API working across several servers",
+  "difficulty": "beginner",
   "lessonId": "statelessness",
   "lessonAfterStep": "diagnose",
   "xp": 100,

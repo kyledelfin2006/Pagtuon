@@ -1,9 +1,15 @@
 import { Link } from 'react-router'
 import { api } from '../api/client'
-import type { ScenarioSummary } from '../api/types'
+import type { Difficulty, ScenarioSummary } from '../api/types'
 import { useLoad } from '../api/useLoad'
 import { LevelBar } from '../components/LevelBar'
 import { Waiting } from '../components/Layout'
+
+const DIFFICULTY: Record<Difficulty, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+}
 
 export function HomePage() {
   const { data, error, reload } = useLoad('home', async () => {
@@ -31,7 +37,9 @@ export function HomePage() {
 function ScenarioRow({ scenario }: { scenario: ScenarioSummary }) {
   const text = (
     <>
-      <span className="scenario-title">{scenario.title}</span>
+      <span className="scenario-title">
+        {scenario.title} <span className="scenario-difficulty">{DIFFICULTY[scenario.difficulty]}</span>
+      </span>
       <span className="scenario-skill">{scenario.skill}</span>
       <span className="scenario-status">
         {scenario.status === 'open' && `Open, up to ${scenario.xp} XP`}

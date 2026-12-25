@@ -118,7 +118,7 @@ This is the same lesson scenario 001 teaches: name expected cases, log unexpecte
 
 **Model (records)**
 - `Lesson(id, module, title, order, body, quickCheck)`, `QuizQuestion(id, question, choices, answer, explanation)`
-- `Scenario(id, track, title, skill, lessonId, lessonAfterStep, xp, messages, evidence, start, steps)` with `firstStepAfterLesson()`
+- `Scenario(id, track, title, skill, difficulty, lessonId, lessonAfterStep, xp, messages, evidence, start, steps)` with `firstStepAfterLesson()`
 - `Message(from, role, text, channel)` with `enum Channel { GROUP, DIRECT }`; a missing channel becomes `GROUP`
 - `Evidence`, `Hint(from, text)`, `Choice(id, text, correct, feedback)`, `Item(id, text)`, `StepFeedback(correct, incorrect)`
 - `sealed interface Step permits ChoiceStep, SpotBugStep, OrderStepsStep`, with `question()`, `hints()` and `next()`
@@ -138,7 +138,7 @@ This is the same lesson scenario 001 teaches: name expected cases, log unexpecte
 **Validation rules**
 - Required fields present; ids unique; lesson id matches its file name; Markdown body exists inside the lessons folder; no duplicate order within a module.
 - `quickCheck` is not empty, each `answer` is within range, and each question has an `explanation`.
-- `xp` is 100; `lessonId` exists; `lessonAfterStep` exists and is not the last step.
+- `difficulty` is beginner, intermediate or advanced; `xp` is 100 whatever the difficulty; `lessonId` exists; `lessonAfterStep` exists and is not the last step.
 - `start` and every `next` exist; the chain ends, has no loops and reaches every step.
 - At most three hints, each with `from` and `text`; evidence type is log, ticket or code; message channel, when given, is group or direct.
 - choice: unique ids, at least one correct, feedback on every choice. spot_bug: `correctLine` within `lines`. order_steps: `correctOrder` lists each item exactly once.

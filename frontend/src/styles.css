@@ -379,6 +379,17 @@ a.scenario-row:focus-visible {
   color: var(--navy);
 }
 
+.scenario-difficulty {
+  margin-left: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
 .scenario-skill {
   grid-row: 2;
   color: var(--muted);

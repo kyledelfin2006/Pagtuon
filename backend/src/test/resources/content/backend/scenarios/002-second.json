@@ -1,5 +1,5 @@
 {
-  "id": "second", "track": "backend", "title": "Second scenario", "skill": "Skill two",
+  "id": "second", "track": "backend", "title": "Second scenario", "skill": "Skill two", "difficulty": "advanced",
   "lessonId": "second-lesson", "lessonAfterStep": "one", "xp": 100,
   "messages": [ { "from": "Ana", "role": "Manager", "text": "Next problem" } ],
   "evidence": [],

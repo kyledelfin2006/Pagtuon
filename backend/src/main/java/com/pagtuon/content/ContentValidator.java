@@ -83,6 +83,7 @@ class ContentValidator {
         text("title", scenario.title());
         text("skill", scenario.skill());
         check(scenario.skill() == null || scenario.skill().length() <= 200, "skill is longer than 200 characters");
+        check(scenario.difficulty() != null, "difficulty is missing");
         check(scenario.xp() != null && scenario.xp() == SCENARIO_XP, "xp must be " + SCENARIO_XP);
         check(scenario.lessonId() != null && lessonIds.contains(scenario.lessonId()),
                 "lessonId '" + scenario.lessonId() + "' does not match a lesson");

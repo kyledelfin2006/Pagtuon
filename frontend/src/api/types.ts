@@ -3,11 +3,13 @@
 export type User = { id: number; email: string; displayName: string; role: 'USER' | 'ADMIN' }
 
 export type ScenarioStatus = 'locked' | 'open' | 'done'
+export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
 
 export type ScenarioSummary = {
   id: string
   title: string
   skill: string
+  difficulty: Difficulty
   xp: number
   status: ScenarioStatus
 }

@@ -8,6 +8,7 @@ public record Scenario(
         String track,
         String title,
         String skill,
+        Difficulty difficulty,
         String lessonId,
         String lessonAfterStep,
         Integer xp,
