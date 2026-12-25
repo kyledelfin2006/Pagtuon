@@ -117,7 +117,7 @@ This is the same lesson scenario 001 teaches: name expected cases, log unexpecte
 ### 3.2 `content`
 
 **Model (records)**
-- `Lesson(id, module, title, order, body, quickCheck)`, `QuizQuestion(id, question, choices, answer)`
+- `Lesson(id, module, title, order, body, quickCheck)`, `QuizQuestion(id, question, choices, answer, explanation)`
 - `Scenario(id, track, title, skill, lessonId, lessonAfterStep, xp, messages, evidence, start, steps)` with `firstStepAfterLesson()`
 - `Message(from, role, text, channel)` with `enum Channel { GROUP, DIRECT }`; a missing channel becomes `GROUP`
 - `Evidence`, `Hint(from, text)`, `Choice(id, text, correct, feedback)`, `Item(id, text)`, `StepFeedback(correct, incorrect)`
@@ -137,7 +137,7 @@ This is the same lesson scenario 001 teaches: name expected cases, log unexpecte
 
 **Validation rules**
 - Required fields present; ids unique; lesson id matches its file name; Markdown body exists inside the lessons folder; no duplicate order within a module.
-- `quickCheck` is not empty, and each `answer` is within range.
+- `quickCheck` is not empty, each `answer` is within range, and each question has an `explanation`.
 - `xp` is 100; `lessonId` exists; `lessonAfterStep` exists and is not the last step.
 - `start` and every `next` exist; the chain ends, has no loops and reaches every step.
 - At most three hints, each with `from` and `text`; evidence type is log, ticket or code; message channel, when given, is group or direct.
@@ -203,7 +203,7 @@ Details:
 | `LessonService` | `modules(userId)`, `view(userId, lessonId)`, `submitQuiz(userId, lessonId, answers)` | Lessons without their answers, and grading of quick checks |
 | `LessonController`, `ProgressController` | the `/api/lessons` and `/api/me/progress` endpoints | |
 
-`QuizResult` returns only `passed` and `wrongQuestionIds`. Missing or unknown question ids give 400.
+`QuizResult` returns `passed`, `wrongQuestionIds` and, **only when passed**, an explanation for each question. A failed attempt gets no explanations, because they would give the answers away. Missing or unknown question ids give 400.
 
 ### 3.5 `scenario`
 
@@ -330,8 +330,8 @@ Display names are 1 to 50 characters without control characters. They are stored
 | Role values | `USER` and `ADMIN`. No admin screens or endpoints, since the spec leaves the admin editor out of the MVP |
 | Extra statuses | 429 for rate limits; 409 also for `EMAIL_TAKEN`, `LESSON_REQUIRED`, `NO_MORE_HINTS` |
 | Two quick hint requests | Reveal two hints, since the body has only `stepId`. The button is disabled while a request runs |
-| No order_steps content exists | Tested with fixtures under `src/test/resources`; no lesson content invented |
-| Lessons 2 to 5 | Not built, because their content is not written yet |
+| How long a lesson may be | Each opens with "The essentials", which is enough for the quick check and the scenario. The rest goes deeper and is not graded |
+| Lessons in the REST APIs module | Four are built. [The roadmap](lessons/rest-apis.md) lists the others and records the decisions |
 
 ---
 
@@ -341,14 +341,14 @@ Display names are 1 to 50 characters without control characters. They are stored
 |---|---|
 | `XpRulesTest`, `GraderTest` | The rules, without Spring or a database |
 | `ContentLoaderTest` | Every way to break a content file is caught, and stops startup |
-| `RealContentTest` | The published content is valid |
+| `RealContentTest` | The published content is valid, and the lessons and scenarios are in the right order |
 | `AccountTest` | Log in, CSRF, cookies, headers, roles, rate limits, nothing secret in the logs |
 | `DemoUsersTest` | The accounts in the README can log in with the right role, and restarting does not duplicate them |
 | `ScenarioTest` | A full playthrough, XP, replays, simultaneous submits, two users kept apart |
 | `LessonTest` | Quick checks and retries |
 | `LeakTest` | No response holds answers, feedback or hints that were not earned |
-| `AcceptanceTest` | The spec's "Done when" list with the real content |
-| `frontend/src/**/*.test.*` | Keyboard use, chat grouping, harmless Markdown, error handling |
+| `AcceptanceTest` | The spec's "Done when" list with the real content, and all three scenarios played to the end |
+| `frontend/src/**/*.test.*` | Keyboard use, chat grouping, harmless Markdown, error handling, returning to the right page after log in |
 | `frontend/e2e` | Scenario 001 in a real browser with only a keyboard, plus accessibility and policy checks |
 
 The Java tests start PostgreSQL through Testcontainers, so Docker must be running.
@@ -363,12 +363,14 @@ React 19, TypeScript, Vite, React Router; plain CSS, no component library.
 
 - `api/client.ts`: one `request()` that adds the CSRF header, parses `ApiError`, and redirects to log in on 401. `api/types.ts` mirrors the Java views.
 - `pages/`: `AccountPage` (log in and register), `HomePage`, `ScenarioPage`, `LessonsPage`, `LessonPage`, `ProgressPage`.
-- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `Markdown`.
+- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `Markdown`, `HowItWorks`.
 - `ChatPanel` fills the left side of the scenario screen. It lists the group chat first, then one personal chat per character who has messaged the learner, and shows the open chat with names, roles and bubbles.
 - `toConversations(messages, revealedHints)` is a pure function that groups the API data into threads, so it is easy to unit test.
 - A new hint opens that character's personal chat and is announced to screen readers. Conversations can be switched by keyboard.
 - `OrderStepsInput` uses Move up and Move down buttons, so the keyboard works with no drag library.
-- `Markdown` uses `react-markdown` with `rehype-sanitize`, as set out in section 5.
+- `Markdown` uses `react-markdown` with `rehype-sanitize`, as set out in section 5, and `remark-gfm` for tables.
+- `HowItWorks` explains the scenario screen. It can be closed and opened again, and the browser remembers the choice.
+- When several requests get a 401 together, only the first one moves the visitor to log in, so the app still knows which page to return to.
 - Vite proxies `/api` in development and nginx does in production, so everything is same-origin and needs no CORS.
 
 ---

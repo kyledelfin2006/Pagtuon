@@ -123,6 +123,13 @@ reported with its file name.
 
 - Scenario files start with a number, such as `002-`, which sets the order they unlock in.
 - A message is part of the group chat unless it has `"channel": "direct"`.
+- A lesson is a JSON file plus a Markdown file with the same name. `order` sets its place in the module.
+- Every quick check question needs an `explanation`. Learners see it after they pass.
+- Start each lesson with a section called "The essentials" that covers the whole quick check.
+- Give every table column a heading. An empty one fails the accessibility check.
+
+The REST APIs module has a [roadmap and plan](docs/lessons/rest-apis.md) and a
+[source log](docs/lessons/rest-apis-sources.md).
 
 ## Learn how it works
 
