@@ -1,0 +1,25 @@
+# Production: only the web app can be reached, and everything restarts by itself. Use it with compose.yaml.
+# The values here are fixed on purpose, so a mistake in .env cannot turn a protection off.
+
+# A separate name gives production its own containers and its own database volume, never the demo's.
+name: pagtuon-prod
+
+x-service: &service
+  restart: unless-stopped
+  # Without a limit, logs can fill the disk.
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+services:
+  db: *service
+
+  api:
+    <<: *service
+    environment:
+      DEMO_USERS: "false"
+      SESSION_COOKIE_SECURE: "true"
+
+  web: *service

@@ -65,7 +65,8 @@ pagtuon/
   frontend/    src/, e2e/, nginx/, Dockerfile
   content/backend/lessons/ and scenarios/
   docs/architecture.md
-  docker-compose.yml   .env (ignored)   .env.example   .gitignore   .dockerignore
+  compose.yaml   compose.demo.yaml   compose.prod.yaml
+  .env (ignored)   .env.example   .gitignore   .dockerignore
   .github/workflows/ci.yml
 ```
 
@@ -84,7 +85,15 @@ One `.env` file at the repository root holds local settings. It is used everywhe
 - Spring Boot reads the same file when run from IntelliJ or Maven, through `spring.config.import` with `optional:file:.env[.properties]` and `optional:file:../.env[.properties]`. Real environment variables take priority, which is what production will use.
 - Tests need no `.env`, because Testcontainers supplies the database connection. CI writes a throwaway `.env` with a random password.
 
-Variables: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (5433, so it does not clash with a PostgreSQL you already run), `WEB_PORT`, `API_PORT`, `SESSION_COOKIE_SECURE`, `DEMO_USERS`, `CONTENT_PATH`.
+Variables: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (5433, so it does not clash with a PostgreSQL you already run), `WEB_PORT`, `API_PORT`, `SESSION_COOKIE_SECURE`, `DEMO_USERS`, `CONTENT_PATH`, and `COMPOSE_FILE` with `COMPOSE_PATH_SEPARATOR`, which choose the environment.
+
+### Environments
+
+`compose.yaml` is the base. `compose.demo.yaml` and `compose.prod.yaml` each add only their differences, listed in the README, so the demo stays close enough to production to reproduce its problems.
+
+- Put a change in the base unless there is a reason for the environments to differ.
+- Production fixes `DEMO_USERS` and `SESSION_COOKIE_SECURE` in the file, so `.env` cannot weaken them. CI checks this.
+- Each environment has its own project name, so its own containers and database volume. Deleting the demo's data cannot touch production.
 
 ---
 
@@ -279,7 +288,7 @@ Display names are 1 to 50 characters without control characters. They are stored
 | Risk | What Pagtuon does |
 |---|---|
 | **A01 Broken access control** | Deny by default. User id comes only from the session, and no endpoint accepts one. Locked scenarios are checked on every write. `/api/admin/**` is admin only. CSRF tokens on every POST; no CORS. The server makes no outbound requests from user input, so there is no SSRF path |
-| **A02 Security misconfiguration** | Security headers, including `Referrer-Policy` and `Permissions-Policy`. Actuator exposes health only and nginx does not proxy it. No stack traces in errors. Containers run as non-root. The database port binds to `127.0.0.1` only |
+| **A02 Security misconfiguration** | Security headers, including `Referrer-Policy` and `Permissions-Policy`. Actuator exposes health only and nginx does not proxy it. No stack traces in errors. Containers run as non-root. The demo publishes the database and API on `127.0.0.1` only; production does not publish them |
 | **A03 Supply chain failures** | Dependabot; `npm ci` with a lockfile; Trivy scans dependencies and images in CI and fails on fixable high or critical findings. GitHub Actions are pinned to commit SHAs with read-only permissions |
 | **A04 Cryptographic failures** | BCrypt at cost 12. Secrets only in `.env` or the environment. Secure cookies. HTTPS and HSTS are set up when a host is chosen |
 | **A05 Injection** | Bound parameters for all SQL, never string building. Validated request records with length limits. Lesson file paths cannot leave the lessons folder. XSS as above |

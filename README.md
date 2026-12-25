@@ -25,11 +25,48 @@ You need [Docker](https://www.docker.com/products/docker-desktop/).
 | Learner (`USER`) | `learner@pagtuon.test` | `demo-learner` | Play scenarios, take lessons and track their own progress |
 | Admin (`ADMIN`) | `admin@pagtuon.test` | `demo-admin` | The same, plus access to `/api/admin/**`, which has no endpoints or pages yet |
 
-The API creates these accounts when it starts with `DEMO_USERS=true`, which `.env.example` sets. If your `.env` is
-older, add that line and run `docker compose up -d`. You can also register your own account, which is always a learner.
+The API creates these accounts when it starts with `DEMO_USERS=true`, which `.env.example` sets. You can also register
+your own account, which is always a learner. The passwords are public, so production never creates these accounts.
 
-> **Warning:** these passwords are public. Set `DEMO_USERS=false` on any server that other people can reach. This stops
-> the accounts from being created, but does not delete ones that already exist.
+## Environments
+
+| File | What it is for |
+|---|---|
+| `compose.yaml` | The base: everything both environments share. Not used by itself |
+| `compose.demo.yaml` | Demo: trying things out and reproducing problems on your own computer |
+| `compose.prod.yaml` | Production |
+
+Both environments run the same images and differ only here:
+
+| | Demo | Production |
+|---|---|---|
+| Demo accounts | Yes | Never |
+| Ports open on the computer | Web app 3000, API 8080, database 5433 | Web app 3000 |
+| Restarts by itself after a crash or reboot | No | Yes |
+| Log files | Not limited | Limited in size |
+| Database volume | `pagtuon_db-data` | `pagtuon-prod_db-data` |
+
+`COMPOSE_FILE` in `.env` chooses the environment for every `docker compose` command. `.env.example` chooses the demo. If
+your `.env` is older, copy the `COMPOSE_PATH_SEPARATOR` and `COMPOSE_FILE` lines from `.env.example`.
+
+### Run production
+
+1. On the server, copy `.env.example` to `.env`, set a strong `POSTGRES_PASSWORD`, and change this line:
+
+   ```
+   COMPOSE_FILE=compose.yaml:compose.prod.yaml
+   ```
+
+2. Start it with `docker compose up -d --build`. The everyday commands below now apply to production.
+3. The web app listens only on the server itself, so put a proxy with HTTPS in front of port 3000. First set up the
+   realip module in `frontend/nginx/default.conf`; otherwise all visitors share one address and one rate limit.
+
+To try production on your own computer while the demo runs, choose the files in the command and use another port. In
+PowerShell:
+
+```powershell
+$env:WEB_PORT=3100; docker compose -f compose.yaml -f compose.prod.yaml up -d --build; Remove-Item Env:WEB_PORT
+```
 
 ## Everyday commands
 

@@ -1,3 +1,8 @@
+# The base: everything the demo and production environments share. Combine it with compose.demo.yaml or
+# compose.prod.yaml, which hold only what differs.
+# A change that production needs and the demo should mirror belongs here.
+name: pagtuon
+
 services:
   db:
     image: postgres:18-alpine
@@ -5,8 +10,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-pagtuon}
       POSTGRES_USER: ${POSTGRES_USER:-pagtuon}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set a password}
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
@@ -25,11 +28,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-pagtuon}
       POSTGRES_USER: ${POSTGRES_USER:-pagtuon}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set a password}
-      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
-      DEMO_USERS: ${DEMO_USERS:-false}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
-    ports:
-      - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy
@@ -41,6 +40,7 @@ services:
 
   web:
     build: frontend
+    # Only this computer can connect. In production, an HTTPS proxy on the same server passes visitors on to it.
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:8080"
     depends_on:

@@ -1,0 +1,14 @@
+# The demo: the same images and settings as production, plus demo accounts and direct access to the database and API,
+# so that problems can be reproduced and experiments are safe. Use it with compose.yaml.
+services:
+  db:
+    # Also used by the API when it runs in IntelliJ or Maven.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+
+  api:
+    environment:
+      DEMO_USERS: ${DEMO_USERS:-true}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
