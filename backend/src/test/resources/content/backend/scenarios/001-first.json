@@ -1,0 +1,41 @@
+{
+  "id": "first", "track": "backend", "title": "First scenario", "skill": "Skill one",
+  "lessonId": "first-lesson", "lessonAfterStep": "pick", "xp": 100,
+  "messages": [
+    { "from": "Ana", "role": "Manager", "text": "Said to everyone" },
+    { "from": "Ben", "role": "Developer", "text": "Said in private", "channel": "direct" }
+  ],
+  "evidence": [ { "type": "ticket", "content": "Ticket text" } ],
+  "start": "pick",
+  "steps": {
+    "pick": {
+      "type": "choice", "question": "Pick the right one",
+      "choices": [
+        { "id": "a", "text": "Wrong", "correct": false, "feedback": "SECRET feedback pick a" },
+        { "id": "b", "text": "Right", "correct": true, "feedback": "SECRET feedback pick b" }
+      ],
+      "hints": [
+        { "from": "Ben", "text": "SECRET hint pick 1" },
+        { "from": "Ben", "text": "SECRET hint pick 2" },
+        { "from": "Ana", "text": "SECRET hint pick 3" }
+      ],
+      "next": "spot"
+    },
+    "spot": {
+      "type": "spot_bug", "question": "Find line two", "lines": ["one", "two", "three"], "correctLine": 2,
+      "feedback": { "correct": "SECRET feedback spot right", "incorrect": "SECRET feedback spot wrong" },
+      "hints": [ { "from": "Ana", "text": "SECRET hint spot 1" } ],
+      "next": "sort"
+    },
+    "sort": {
+      "type": "order_steps", "question": "Sort these",
+      "items": [
+        { "id": "w", "text": "Read the log" }, { "id": "x", "text": "Find the cause" },
+        { "id": "y", "text": "Write a test" }, { "id": "z", "text": "Fix it" }
+      ],
+      "correctOrder": ["w", "x", "y", "z"],
+      "feedback": { "correct": "SECRET feedback sort right", "incorrect": "SECRET feedback sort wrong" },
+      "next": null
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "id": "second-lesson", "module": "module-two", "title": "Second lesson", "order": 1, "body": "second-lesson.md",
+  "quickCheck": [ { "id": "q1", "question": "Pick A", "choices": ["A", "B"], "answer": 0 } ]
+}
