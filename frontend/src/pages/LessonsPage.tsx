@@ -14,14 +14,14 @@ export function LessonsPage() {
       {modules.map(({ module, lessons }) => (
         <section key={module} className="module">
           <h2>{moduleName(module)}</h2>
-          <ul>
+          <ol>
             {lessons.map((lesson) => (
               <li key={lesson.id}>
                 <Link to={`/lessons/${lesson.id}`}>{lesson.title}</Link>
                 {lesson.passed && <span className="passed">Passed</span>}
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
       ))}
     </div>

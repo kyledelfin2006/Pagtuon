@@ -405,6 +405,17 @@ a.scenario-row:focus-visible {
   gap: 0.5rem;
 }
 
+.module ol {
+  counter-reset: lesson;
+}
+
+.module li::before {
+  counter-increment: lesson;
+  content: counter(lesson) '.';
+  min-width: 1.25rem;
+  color: var(--muted);
+}
+
 .module li,
 .completed li {
   display: flex;
@@ -898,6 +909,46 @@ input[type='radio'] {
 .markdown ol {
   list-style: decimal;
   padding-left: 1.25rem;
+}
+
+.markdown h2 {
+  margin-top: 1.5rem;
+}
+
+.markdown h3 {
+  margin: 0.75rem 0 0;
+  font-size: 1.0625rem;
+}
+
+.markdown li + li {
+  margin-top: 0.375rem;
+}
+
+.markdown a {
+  overflow-wrap: anywhere;
+}
+
+.markdown blockquote {
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 4px solid var(--line);
+}
+
+/* Cells wrap instead of scrolling, so that a table fits a phone. */
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+
+.markdown th,
+.markdown td {
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
 }
 
 .markdown pre {

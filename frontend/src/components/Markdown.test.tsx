@@ -10,6 +10,13 @@ test('renders headings, lists and code', () => {
   expect(screen.getByText('{ "code": "X" }')).toBeInTheDocument()
 })
 
+test('renders tables', () => {
+  render(<Markdown text={'| Code | Meaning |\n|---|---|\n| 404 | Not found |'} />)
+
+  expect(screen.getByRole('columnheader', { name: 'Code' })).toBeInTheDocument()
+  expect(screen.getByRole('cell', { name: 'Not found' })).toBeInTheDocument()
+})
+
 test.each([
   '<script>window.hacked = true</script>',
   '<img src=x onerror="window.hacked = true">',
