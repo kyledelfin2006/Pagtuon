@@ -16,7 +16,11 @@ export function App() {
 
   // Any page that gets "please log in" from the server ends up here, so no page has to check by itself.
   useEffect(() => {
-    setSignedOutHandler(() => navigate('/login', { replace: true, state: { from: pathname } }))
+    setSignedOutHandler(() => {
+      // Several requests can fail together. Only the first may move the visitor and note where they were.
+      if (pathname === '/login' || pathname === '/register') return
+      navigate('/login', { replace: true, state: { from: pathname } })
+    })
   }, [navigate, pathname])
 
   return (
