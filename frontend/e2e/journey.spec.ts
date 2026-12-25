@@ -59,6 +59,12 @@ test('a new user finishes scenario 001 with the keyboard, three hints and 50 XP'
   await expect(page.getByRole('log', { name: 'Messages in Something went wrong' })).toContainText(
     'Check the logs before you touch anything.',
   )
+  await expect(page.getByRole('heading', { name: 'How this works' })).toBeVisible()
+  await expectAccessible(page)
+  await press(page, 'button', 'Got it')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'How this works' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'How this works' })).toHaveCount(0)
   await expectAccessible(page)
 
   await pick(page, 'The server is down', 0)

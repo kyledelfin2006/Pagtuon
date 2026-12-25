@@ -441,13 +441,54 @@ a.scenario-row:focus-visible {
   font-weight: 700;
 }
 
-/* Scenario: chat on the left, task on the right */
+/* Scenario: how it works across the top, chat on the left, task on the right */
 
 .scenario {
   display: grid;
   grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  grid-template-rows: auto minmax(28rem, 1fr);
   height: calc(100vh - 4rem);
   min-height: 32rem;
+}
+
+.how-it-works {
+  grid-column: 1 / -1;
+  padding: 0.375rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.how-it-works.open {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding-block: 1rem;
+}
+
+.how-it-works ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.75rem 1.5rem;
+  width: 100%;
+}
+
+.how-it-works strong {
+  display: block;
+}
+
+button.link {
+  padding: 0.125rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button.link:hover:not(:disabled) {
+  background: transparent;
+  color: var(--navy-deep);
 }
 
 .chat {
@@ -904,6 +945,7 @@ input[type='radio'] {
 @media (max-width: 60rem) {
   .scenario {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     height: auto;
   }
 

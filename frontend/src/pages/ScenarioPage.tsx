@@ -6,6 +6,7 @@ import { messageOf, useLoad } from '../api/useLoad'
 import { ChatPanel } from '../components/ChatPanel'
 import { directId, GROUP_ID, toConversations } from '../components/conversations'
 import { EvidencePanel } from '../components/EvidencePanel'
+import { HowItWorks } from '../components/HowItWorks'
 import { ErrorMessage, Waiting } from '../components/Layout'
 import { LessonContent } from '../components/LessonContent'
 import { StepForm } from '../components/StepForm'
@@ -88,6 +89,7 @@ function ScenarioPlayer({ id }: { id: string }) {
     <div className="scenario">
       <title>{`${scenario.title} | Pagtuon`}</title>
       <h1 className="visually-hidden">{scenario.title}</h1>
+      <HowItWorks />
       <ChatPanel conversations={conversations} activeId={openChat} onOpen={setOpenChat} seen={seen}>
         {hintButton && <div className="composer">{hintButton}</div>}
       </ChatPanel>
