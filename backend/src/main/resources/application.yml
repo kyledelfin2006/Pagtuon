@@ -42,3 +42,15 @@ management:
 pagtuon:
   content:
     path: ${CONTENT_PATH:}
+  rate-limit:
+    # Per IP address.
+    login:
+      max: 10
+      window: 1m
+    registration:
+      max: 5
+      window: 1h
+    # Per account.
+    failed-logins:
+      max: 10
+      window: 15m
