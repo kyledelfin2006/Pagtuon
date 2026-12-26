@@ -9,8 +9,10 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.0",
-    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/lexend": "^6.0.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",

@@ -1,0 +1,105 @@
+.customer-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--screen-width);
+  min-height: var(--screen-height);
+  padding: var(--space-24) var(--space-16);
+  border: var(--space-8) solid var(--color-black);
+  border-radius: var(--radius-screen);
+  background: var(--color-white);
+}
+
+.customer-screen-title {
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.customer-screen-amount {
+  margin-block: auto;
+  font-family: var(--font-heading);
+  font-size: var(--text-title);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+  text-align: center;
+}
+
+/* Both messages share one place, so that the new one replaces the old one. */
+.customer-screen-result {
+  display: grid;
+  align-items: end;
+}
+
+.customer-screen-result > * {
+  grid-area: 1 / 1;
+}
+
+.vague,
+.clear {
+  padding: var(--space-16);
+  border-radius: var(--radius-card);
+  font-weight: var(--weight-medium);
+}
+
+.vague,
+.clear > p:first-child {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.vague {
+  background: var(--color-error-ground);
+  color: var(--color-error);
+}
+
+.clear {
+  background: var(--color-tint);
+}
+
+.clear svg {
+  color: var(--color-blue);
+}
+
+.customer-screen-result svg {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
+.customer-screen-balance {
+  margin-top: var(--space-8);
+  padding-left: var(--space-32);
+  font-weight: var(--weight-regular);
+}
+
+.changing .vague {
+  animation: leave var(--motion-arrive) calc(2 * var(--motion-pause)) ease-in both;
+}
+
+.changing .clear {
+  animation: arrive var(--motion-arrive) calc(3 * var(--motion-pause)) ease-out both;
+}
+
+/* No fading, because half transparent text is hard to read. */
+@keyframes arrive {
+  from {
+    visibility: hidden;
+    transform: translateY(var(--space-12));
+  }
+}
+
+@keyframes leave {
+  to {
+    visibility: hidden;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .changing .vague {
+    display: none;
+  }
+
+  .changing .clear {
+    animation: none;
+  }
+}

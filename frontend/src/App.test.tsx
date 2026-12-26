@@ -32,5 +32,5 @@ test('a second "please log in" reply does not make the app forget where to go af
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password' } })
   fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
 
-  expect(await screen.findByRole('heading', { name: 'Backend scenarios' })).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy()
 })

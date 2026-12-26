@@ -1,0 +1,25 @@
+.ticket {
+  max-width: var(--reading-width);
+  padding: var(--space-16) var(--space-24);
+  /* Tickets can have several lines. */
+  white-space: pre-line;
+}
+
+.evidence pre {
+  padding: var(--space-16) var(--space-24);
+  background: var(--color-black);
+  color: var(--color-white);
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  /* Wrapped rather than scrolled: the clue could be in the part that is out of sight. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .ticket,
+  .evidence pre {
+    padding-inline: var(--space-16);
+  }
+}

@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { api } from '../api/client'
 import type { Lesson } from '../api/types'
 import { messageOf } from '../api/useLoad'
-import { ErrorMessage } from './Layout'
+import './QuickCheck.css'
+import './StepForm.css'
+import { Alert } from './ui/Alert'
+import { Button, ButtonLink } from './ui/Button'
 
 type Props = {
   lesson: Lesson
@@ -64,30 +67,33 @@ export function QuickCheck({ lesson, onContinue }: Props) {
               ))}
             </div>
             {isWrong && <p className="wrong-note">Not this one. Look at the lesson again.</p>}
-            {explanations?.[question.id] && <p className="explanation">{explanations[question.id]}</p>}
+            {explanations?.[question.id] && <p>{explanations[question.id]}</p>}
           </fieldset>
         )
       })}
       <div role="status">
         {wrong.length > 0 && (
-          <p className="feedback wrong">
+          <Alert tone="error">
             {wrong.length === 1 ? 'One answer is wrong.' : `${wrong.length} answers are wrong.`} You can try as
             often as you like.
-          </p>
+          </Alert>
         )}
-        {explanations && <p className="feedback right">Quick check passed.</p>}
+        {explanations && <Alert tone="success">Quick check passed.</Alert>}
       </div>
-      {error && <ErrorMessage message={error} />}
+      <div role="alert">{error && <Alert tone="error">{error}</Alert>}</div>
       {!explanations && (
-        <button type="submit" disabled={busy || Object.keys(answers).length < lesson.quickCheck.length}>
+        <Button type="submit" disabled={busy || Object.keys(answers).length < lesson.quickCheck.length}>
           {busy ? 'Checking…' : 'Check answers'}
-        </button>
+        </Button>
       )}
-      {explanations && onContinue && (
-        <button type="button" autoFocus onClick={onContinue}>
-          Continue
-        </button>
-      )}
+      {explanations &&
+        (onContinue ? (
+          <Button autoFocus onClick={onContinue}>
+            Continue
+          </Button>
+        ) : (
+          <ButtonLink to="/lessons">Back to all lessons</ButtonLink>
+        ))}
     </form>
   )
 }

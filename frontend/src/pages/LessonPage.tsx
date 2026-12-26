@@ -1,14 +1,14 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { LessonContent } from '../components/LessonContent'
+import { BackLink } from '../components/ui/BackLink'
+import './LessonPage.css'
 
 export function LessonPage() {
   const id = useParams().id!
   return (
-    <div className="page narrow">
+    <div className="lesson-page">
       <title>Lesson | Pagtuon</title>
-      <p>
-        <Link to="/lessons">All lessons</Link>
-      </p>
+      <BackLink to="/lessons">All lessons</BackLink>
       <LessonContent key={id} lessonId={id} />
     </div>
   )

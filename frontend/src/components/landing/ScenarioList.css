@@ -1,0 +1,33 @@
+.scenario-groups {
+  margin-top: var(--space-32);
+}
+
+.scenario-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: var(--space-8) var(--space-32);
+  padding-block: var(--space-16);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.scenario-group h3 {
+  padding-block: var(--space-8);
+}
+
+.scenario-group li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 var(--space-32);
+  padding-block: var(--space-8);
+}
+
+.scenario-group li span {
+  color: var(--color-muted);
+}
+
+@media (max-width: 40rem) {
+  .scenario-group,
+  .scenario-group li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

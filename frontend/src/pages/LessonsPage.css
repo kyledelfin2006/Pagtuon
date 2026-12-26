@@ -1,0 +1,93 @@
+.lessons-page {
+  display: grid;
+  gap: var(--space-24);
+  padding-block: var(--space-32) var(--section-gap);
+}
+
+.lessons-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+  margin-bottom: var(--space-16);
+}
+
+.lessons-top p {
+  color: var(--color-muted);
+}
+
+.lesson-list > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.lesson-list > li:hover {
+  background: var(--color-tint);
+}
+
+.lesson-list > li:first-child {
+  border-start-start-radius: var(--radius-card);
+  border-start-end-radius: var(--radius-card);
+}
+
+.lesson-list > li:last-child {
+  border-end-start-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+}
+
+.lesson-number {
+  min-width: var(--space-16);
+  color: var(--color-muted);
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+}
+
+.lesson-list a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: var(--control-height);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+/* The whole row opens the lesson. */
+.lesson-list a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.lesson-list a:hover {
+  text-decoration: underline;
+}
+
+.lesson-list a:focus-visible {
+  outline: none;
+}
+
+.lesson-list > li:has(:focus-visible) {
+  outline: var(--focus-ring) solid var(--color-blue);
+}
+
+.lesson-list svg {
+  width: var(--icon);
+  height: var(--icon);
+  color: var(--color-muted);
+}
+
+.lesson-passed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-success);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+
+.lesson-passed svg {
+  color: inherit;
+}

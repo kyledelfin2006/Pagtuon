@@ -17,6 +17,25 @@ test('renders tables', () => {
   expect(screen.getByRole('cell', { name: 'Not found' })).toBeInTheDocument()
 })
 
+const lesson = '# Title\n\n## The essentials\n\nSee [the rule][rule].\n\n## More\n\n```\n## not a title\n```\n\n## Last\n\nEnd\n\n[rule]: https://example.com/rule'
+
+test('the essentials end before the second section and keep their links', () => {
+  render(<Markdown text={lesson} part="essentials" />)
+
+  expect(screen.getAllByRole('heading').map((title) => title.textContent)).toEqual(['Title', 'The essentials'])
+  expect(screen.getByRole('link', { name: 'the rule' })).toHaveAttribute('href', 'https://example.com/rule')
+})
+
+test('the other sections are closed until someone opens them', () => {
+  const { container } = render(<Markdown text={lesson} part="details" />)
+
+  const sections = [...container.querySelectorAll('details')]
+  expect(sections.map((section) => section.querySelector('summary')?.textContent)).toEqual(['More', 'Last'])
+  expect(sections.every((section) => !section.open)).toBe(true)
+  expect(sections[0]).toHaveTextContent('## not a title')
+  expect(container).not.toHaveTextContent('The essentials')
+})
+
 test.each([
   '<script>window.hacked = true</script>',
   '<img src=x onerror="window.hacked = true">',

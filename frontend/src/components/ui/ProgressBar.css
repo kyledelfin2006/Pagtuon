@@ -1,0 +1,24 @@
+.progress-bar {
+  display: block;
+  width: 100%;
+  height: var(--space-8);
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: var(--space-4);
+  background: var(--color-line);
+}
+
+.progress-bar::-webkit-progress-bar {
+  background: var(--color-line);
+}
+
+.progress-bar::-webkit-progress-value {
+  border-radius: var(--space-4);
+  background: var(--color-blue);
+}
+
+.progress-bar::-moz-progress-bar {
+  border-radius: var(--space-4);
+  background: var(--color-blue);
+}

@@ -1,0 +1,88 @@
+/*
+ * Every colour, size and distance of the design. tokens.test.ts refuses raw values anywhere else.
+ * Black is what the system said (logs, code). Blue is what the learner can do. White and grey are for reading.
+ */
+:root {
+  --color-blue: #0b2a6f;
+  --color-blue-hover: #081f54;
+  --color-black: #0a0a0a;
+  --color-white: #ffffff;
+  --color-ground: #f5f7fa;
+  --color-tint: #e8edf8;
+  --color-muted: #4b5563;
+  --color-line: #d5dbe5;
+  /* Borders of controls need 3:1 against white. */
+  --color-control: #6b7686;
+  --color-success: #0f6b45;
+  --color-success-ground: #e6f4ec;
+  --color-error: #a32018;
+  --color-error-ground: #fcebe9;
+
+  --font-heading: 'Lexend Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-heading: 600;
+  --weight-strong: 700;
+
+  /* In rem, so that text follows the size set in the browser. 1rem is 16px. */
+  --text-hero: 3.5rem;
+  --text-title: 2rem;
+  --text-section: 1.5rem;
+  --text-card: 1.25rem;
+  --text-body: 1rem;
+  --text-caption: 0.875rem;
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+
+  --page-width: 75rem;
+  --page-padding: var(--space-32);
+  --section-gap: var(--space-64);
+  --reading-width: 68ch;
+  --form-width: 28rem;
+  --level-width: 24rem;
+  --dialog-width: 32rem;
+  --meter-width: 10rem;
+  --workspace-min: 32rem;
+  --card-min: 18rem;
+  --badge-column: 7rem;
+  --link-column: 8rem;
+  --control-height: 2.75rem;
+  --icon: 1.25rem;
+  --icon-large: 1.5rem;
+  --avatar: 2.25rem;
+  --brand-height: 2rem;
+  --screen-width: 17rem;
+  --screen-height: 25rem;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-screen: 2rem;
+  --radius-round: 50%;
+  --border: 1px;
+  --border-strong: 2px;
+  --focus-ring: 3px;
+
+  /* How long something takes to arrive, and the pause between two arrivals. */
+  --motion-arrive: 250ms;
+  --motion-pause: 400ms;
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --text-hero: 2rem;
+    --text-title: 1.75rem;
+    --page-padding: var(--space-16);
+    --section-gap: var(--space-32);
+  }
+}

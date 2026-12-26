@@ -1,0 +1,150 @@
+.markdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  max-width: var(--reading-width);
+}
+
+.markdown :is(ul, ol) {
+  padding-left: var(--space-24);
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
+.markdown li + li {
+  margin-top: var(--space-8);
+}
+
+.markdown h2 {
+  margin-top: var(--space-16);
+}
+
+.markdown h3 {
+  margin-top: var(--space-24);
+}
+
+.markdown a {
+  overflow-wrap: anywhere;
+}
+
+.markdown strong {
+  font-weight: var(--weight-heading);
+}
+
+.markdown blockquote {
+  margin: 0;
+  padding-left: var(--space-16);
+  border-left: var(--focus-ring) solid var(--color-line);
+}
+
+.markdown code {
+  padding-inline: var(--space-4);
+  border-radius: var(--space-4);
+  background: var(--color-tint);
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+}
+
+.markdown pre {
+  padding: var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--color-black);
+  color: var(--color-white);
+  line-height: var(--leading-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.markdown pre code {
+  padding: 0;
+  background: transparent;
+}
+
+/* Cells wrap instead of scrolling, so that a table fits a phone. */
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.markdown :is(th, td) {
+  padding: var(--space-8) var(--space-12);
+  border-bottom: var(--border) solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.markdown th {
+  background: var(--color-ground);
+  font-weight: var(--weight-heading);
+}
+
+/* Closed sections form one list. */
+.markdown details {
+  border-top: var(--border) solid var(--color-line);
+}
+
+.markdown details:last-child {
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.markdown:has(> details) {
+  gap: 0;
+}
+
+.markdown details > :not(summary) {
+  margin-bottom: var(--space-16);
+}
+
+.markdown details > :last-child:not(summary) {
+  margin-bottom: var(--space-32);
+}
+
+.markdown summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: var(--space-48);
+  padding-block: var(--space-12);
+  cursor: pointer;
+  list-style: none;
+}
+
+.markdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown summary h2 {
+  margin: 0;
+  font-size: var(--text-card);
+}
+
+.markdown summary:hover h2 {
+  color: var(--color-blue);
+}
+
+.markdown summary::after {
+  flex: none;
+  color: var(--color-blue);
+  content: '+' / '';
+  font-family: var(--font-heading);
+  font-size: var(--text-section);
+  line-height: 1;
+}
+
+.markdown [open] > summary::after {
+  content: '\2212' / '';
+}
+
+@media (max-width: 40rem) {
+  .markdown :is(th, td) {
+    padding-inline: var(--space-8);
+  }
+}

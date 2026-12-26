@@ -1,0 +1,44 @@
+.help-button {
+  flex: none;
+  width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-blue);
+}
+
+.help-button:hover:not(:disabled) {
+  background: var(--color-tint);
+}
+
+.help-button svg {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
+.help {
+  width: min(var(--dialog-width), calc(100% - var(--space-32)));
+  margin: auto;
+  padding: var(--space-24);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.help::backdrop {
+  background: var(--color-black);
+  opacity: 0.6;
+}
+
+.help ul {
+  display: grid;
+  gap: var(--space-16);
+  margin-block: var(--space-16) var(--space-24);
+}
+
+.help strong {
+  display: block;
+}

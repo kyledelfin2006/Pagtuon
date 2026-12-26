@@ -1,0 +1,61 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+}
+
+.unread {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-round);
+  background: var(--color-blue);
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-24);
+}
+
+.messages ol {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.messages li {
+  scroll-margin-block: var(--space-24);
+}
+
+.messages:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring));
+}
+
+.composer {
+  padding: var(--space-16) var(--space-24);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.composer .btn {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+}
+
+.composer .cost {
+  flex: none;
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+}
+
+@media (max-width: 60rem) {
+  .messages {
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 40rem) {
+  .messages,
+  .composer {
+    padding: var(--space-16);
+  }
+}

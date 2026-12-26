@@ -1,0 +1,214 @@
+.scenario {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-24);
+  height: calc(100vh - var(--space-64) - var(--border));
+  min-height: var(--workspace-min);
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 0 var(--page-padding);
+}
+
+.scenario-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  padding-top: var(--space-16);
+}
+
+.scenario-bar h1 {
+  margin-right: auto;
+  font-size: var(--text-section);
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+.scenario > .chat {
+  min-height: 0;
+  margin-bottom: var(--space-24);
+}
+
+/* Evidence and task scroll together, so that a long lesson gets the whole height. */
+.work {
+  min-width: 0;
+  min-height: 0;
+  margin-bottom: var(--space-24);
+  overflow-y: auto;
+  /* Keeps whatever has the focus clear of the button at the bottom. */
+  scroll-padding-bottom: calc(var(--space-64) + var(--space-24));
+}
+
+.work > .evidence {
+  margin-bottom: var(--space-24);
+}
+
+.task {
+  /* Clipping would stop the button from sticking to the bottom. */
+  overflow: visible;
+  padding: var(--space-24);
+}
+
+.task-lesson {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.results {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.results:not(:has(.alert, .hint-suggestion)) {
+  display: none;
+}
+
+.hint-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  padding: var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--color-tint);
+}
+
+.finished {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
+  padding-top: var(--space-24);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.finished > svg {
+  width: var(--avatar);
+  height: var(--avatar);
+  color: var(--color-blue);
+}
+
+.finished-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.view-switch,
+.to-task,
+.to-chat {
+  display: none;
+}
+
+/* Small screens: one of chat, evidence and task at a time. */
+@media (max-width: 60rem) {
+  /* Keeps whatever has the focus clear of the bars at the top and bottom. */
+  :root:has(.scenario) {
+    scroll-padding-block: var(--space-64) calc(var(--space-64) + var(--space-24));
+  }
+
+  .scenario {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding-bottom: var(--space-24);
+  }
+
+  .scenario-bar {
+    flex-wrap: wrap;
+    padding-top: var(--space-8);
+  }
+
+  .view-switch {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    margin: 0 calc(-1 * var(--page-padding)) var(--space-16);
+    background: var(--color-ground);
+  }
+
+  .view-switch .tabs button {
+    flex: 1;
+  }
+
+  .scenario > .chat,
+  .work > .evidence {
+    margin-bottom: 0;
+  }
+
+  .work {
+    margin-bottom: 0;
+    overflow-y: visible;
+  }
+
+  .scenario:not([data-view='chat']) .chat,
+  .scenario:not([data-view='evidence']) .evidence,
+  .scenario:not([data-view='task']) .task,
+  .scenario[data-view='task'] .to-task {
+    display: none;
+  }
+
+  .to-task {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    margin-inline: calc(-1 * var(--page-padding));
+    padding: var(--space-16) var(--page-padding);
+    background: var(--color-ground);
+  }
+
+  .to-chat {
+    display: block;
+  }
+}
+
+@media (max-width: 40rem) {
+  /* The back link does the job of the main header, which leaves room for the work. */
+  :root:has(.scenario) .app-header {
+    display: none;
+  }
+
+  .scenario-bar h1 {
+    flex: 1;
+    font-size: var(--text-card);
+  }
+
+  .scenario-bar .back span {
+    position: absolute;
+    width: var(--border);
+    height: var(--border);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .scenario-bar .back {
+    min-width: var(--icon-large);
+  }
+
+  .scenario-bar {
+    gap: 0 var(--space-8);
+  }
+
+  .scenario-bar .step-meter {
+    order: 3;
+    width: 100%;
+    padding-bottom: var(--space-8);
+  }
+
+  .scenario-bar .progress-bar {
+    flex: 1;
+  }
+
+  .task {
+    padding: var(--space-16);
+  }
+}

@@ -1,0 +1,21 @@
+/* A list in one card, with a line between the rows. */
+.rows {
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+.rows > li {
+  min-height: var(--space-64);
+  padding: var(--space-8) var(--space-24);
+}
+
+.rows > li + li {
+  border-top: var(--border) solid var(--color-line);
+}
+
+@media (max-width: 40rem) {
+  .rows > li {
+    padding-inline: var(--space-16);
+  }
+}

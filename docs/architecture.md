@@ -362,16 +362,17 @@ The Java tests start PostgreSQL through Testcontainers, so Docker must be runnin
 React 19, TypeScript, Vite, React Router; plain CSS, no component library.
 
 - `api/client.ts`: one `request()` that adds the CSRF header, parses `ApiError`, and redirects to log in on 401. `api/types.ts` mirrors the Java views.
-- `pages/`: `LandingPage` (`/`, for visitors), `AccountPage` (log in and register), `HomePage` (`/scenarios`), `ScenarioPage`, `LessonsPage`, `LessonPage`, `ProgressPage`.
-- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `StepMeter`, `Markdown`, `HowItWorks`, `ChatMessage`, `FittedText`, `SkillBoard`.
-- `FittedText` stretches or squeezes each line of lettering to fill its box, using the width axis of the Archivo font. Sizes are set from script on `element.style`, which the Content Security Policy allows.
-- `LandingPage` repeats the first question of scenario 001, answer included, because the API shows scenarios only to people who are logged in. A test keeps the text equal to the content file.
+- `pages/`: `LandingPage` (`/`, for visitors), `AccountPage` (log in and register), `HomePage` (`/scenarios`, the dashboard), `ScenarioPage`, `LessonsPage`, `LessonPage`, `ProgressPage`, `NotFoundPage`.
+- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `StepMeter`, `Markdown`, `HowItWorks`, `ChatMessage`, `PublicHeader`, `AppHeader`, and the shared parts in `ui/` (`Button`, `Card`, `Alert`, `Field`, `PasswordField`, `Badge`, `ProgressBar`, `LoadState`, `Tabs`, `BackLink`).
+- `styles/tokens.css` holds every colour, font, size and distance. `tokens.test.ts` refuses raw values in any other stylesheet. `styles/base.css` sets the defaults for plain elements, and each component has its own stylesheet next to it.
+- `LandingPage` lets a visitor play the start of scenario 001. `landingScenario.ts` repeats two of its questions with their answers, its final message, and the title and skill of every scenario, because the API shows scenarios only to people who are logged in. A test keeps the text equal to the content files. Its parts are in `components/landing/`: `CustomerScreen`, `TryScenario` and `ScenarioList`.
 - `ChatPanel` fills the left side of the scenario screen. It has a tab for the group chat, then one per character who has messaged the learner, and shows the open chat with names, roles and bubbles.
 - `toConversations(messages, revealedHints)` is a pure function that groups the API data into threads, so it is easy to unit test.
 - A new hint opens that character's personal chat and is announced to screen readers. Conversations can be switched by keyboard.
 - `OrderStepsInput` uses Move up and Move down buttons, so the keyboard works with no drag library.
 - `Markdown` uses `react-markdown` with `rehype-sanitize`, as set out in section 5, and `remark-gfm` for tables.
-- `HowItWorks` explains the scenario screen. It can be closed and opened again, and the browser remembers the choice.
+- `HowItWorks` explains the scenario screen in a dialog that opens from the question mark next to the title.
+- Below 60rem the scenario screen shows the chat, the evidence or the task, one at a time. A new scenario starts with the chat, and one that was started opens at the task.
 - When several requests get a 401 together, only the first one moves the visitor to log in, so the app still knows which page to return to.
 - Vite proxies `/api` in development and nginx does in production, so everything is same-origin and needs no CORS.
 
