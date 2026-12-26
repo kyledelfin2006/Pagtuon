@@ -33,6 +33,11 @@
   --text-card: 1.25rem;
   --text-body: 1rem;
   --text-caption: 0.875rem;
+  /* The lesson page, where the text is read for a long time. */
+  --text-reading: 1.125rem;
+  --text-reading-title: 2.75rem;
+  --text-reading-section: 1.875rem;
+  --text-reading-card: 1.375rem;
   --leading-heading: 1.2;
   --leading-body: 1.6;
 
@@ -49,6 +54,8 @@
   --page-padding: var(--space-32);
   --section-gap: var(--space-64);
   --reading-width: 68ch;
+  --sheet-width: 52rem;
+  --outline-width: 16rem;
   --form-width: 28rem;
   --level-width: 24rem;
   --dialog-width: 32rem;
@@ -86,6 +93,10 @@
   :root {
     --text-hero: 2rem;
     --text-title: 1.75rem;
+    --text-reading: 1.0625rem;
+    --text-reading-title: 2rem;
+    --text-reading-section: 1.5rem;
+    --text-reading-card: 1.25rem;
     --page-padding: var(--space-16);
     --section-gap: var(--space-32);
   }
