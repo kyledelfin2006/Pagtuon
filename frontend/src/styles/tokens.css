@@ -63,11 +63,15 @@
   --avatar: 2.25rem;
   --brand-height: 2rem;
   --screen-width: 17rem;
-  --screen-height: 25rem;
+  --screen-height: 34rem;
+  --screen-bezel: 0.375rem;
+  --screen-button: 0.1875rem;
+  --screen-camera: 0.75rem;
 
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
-  --radius-screen: 2rem;
+  --radius-sheet: 1.25rem;
+  --radius-screen: 2.5rem;
   --radius-round: 50%;
   --border: 1px;
   --border-strong: 2px;

@@ -42,10 +42,13 @@ test('a visitor can fix the first problem without an account', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('Yes. Every failure becomes the same 500')
 
   expect(screen.queryByText(landingScenario.clearMessage)).not.toBeInTheDocument()
+  // It would give away the answer.
+  expect(screen.queryByText(/320 pesos/)).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'See what changes for Aling Nena' }))
   expect(screen.getByRole('heading', { name: 'Now Aling Nena knows what to do' })).toHaveFocus()
   // At the top of the page too, for whoever scrolls back.
   expect(screen.getAllByText(landingScenario.clearMessage)).toHaveLength(2)
+  expect(screen.getAllByText('Balance: 320 pesos')).toHaveLength(2)
   expect(screen.getByRole('link', { name: 'Create an account to finish the scenario' })).toHaveAttribute('href', '/register')
 })
 
@@ -75,6 +78,7 @@ test('the text is the same as in the content file', () => {
   const { question, lines, correctLine, feedback } = file.steps.spot
 
   expect(file.evidence[0].content.replace(/ +/g, ' ')).toContain(log)
+  expect(file.evidence[0].content).toMatch(new RegExp(`0${payment.time}:\\d\\d +POST /payments +500`))
   expect(file.evidence[1].content).toContain(`send ${payment.amount}`)
   expect(file.evidence[1].content).toContain(`balance is ${payment.balance}`)
   expect(file.steps.message.choices.find((choice: { correct: boolean }) => choice.correct).text).toBe(clearMessage)

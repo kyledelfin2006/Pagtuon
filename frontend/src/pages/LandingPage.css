@@ -46,8 +46,7 @@
 }
 
 /* The one moment on arrival: two messages, then the error. The headline and the buttons never wait for it. */
-.hero-scene li,
-.hero-scene .vague {
+.hero-scene li {
   animation: arrive var(--motion-arrive) ease-out both;
 }
 
@@ -56,7 +55,15 @@
 }
 
 .hero-scene .vague {
-  animation-delay: calc(2 * var(--motion-pause));
+  animation: sheet-up var(--motion-arrive) calc(2 * var(--motion-pause)) ease-out both;
+}
+
+/* No fading, because half transparent text is hard to read. */
+@keyframes arrive {
+  from {
+    visibility: hidden;
+    transform: translateY(var(--space-12));
+  }
 }
 
 .landing-section {
@@ -124,6 +131,13 @@
     gap: var(--space-32);
   }
 
+}
+
+/* The chat and the phone are tall here. The headline and the buttons stay in view. */
+@media (60rem < width <= 70rem) {
+  .hero .container {
+    align-items: start;
+  }
 }
 
 /* Beside the headline, or on a phone, there is no room for the chat next to the screen. */

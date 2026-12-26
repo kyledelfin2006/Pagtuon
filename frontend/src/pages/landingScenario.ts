@@ -49,8 +49,8 @@ export const landingScenario = {
       incorrect: 'Look for where the response to the customer is decided.',
     },
   },
-  /** From the ticket. */
-  payment: { amount: '500 pesos', balance: '320 pesos' },
+  /** From the ticket, and the time from the log. */
+  payment: { amount: '500 pesos', balance: '320 pesos', time: '9:14' },
   /** What the customer reads once the scenario is finished. */
   clearMessage: 'Your balance is too low. Cash in and try again.',
 }
