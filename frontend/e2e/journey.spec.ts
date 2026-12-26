@@ -132,6 +132,10 @@ test('a new user finishes scenario 001 with the keyboard, three hints and 50 XP'
   await expect(page.getByText('250 XP to level 2')).toBeVisible()
   await expectAccessible(page)
 
+  await press(page, 'link', 'Your profile')
+  await expect(page.getByText('250 XP to level 2')).toBeVisible()
+  await expectAccessible(page)
+
   await press(page, 'button', 'Log out')
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/progress')

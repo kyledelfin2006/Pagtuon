@@ -47,6 +47,31 @@
   outline-offset: calc(-1 * var(--focus-ring));
 }
 
+.app-header-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  margin-right: calc(-1 * var(--space-16));
+  border: var(--border-strong) solid transparent;
+  border-radius: var(--radius-round);
+  color: var(--color-blue);
+}
+
+.app-header-profile:hover {
+  background: var(--color-tint);
+}
+
+.app-header-profile.active {
+  border-color: var(--color-blue);
+}
+
+.app-header-profile svg {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
 /* The words line up with the edge of the page, not the invisible button around them. */
 .app-header .btn {
   margin-right: calc(-1 * var(--space-24));
@@ -55,6 +80,12 @@
 @media (max-width: 40rem) {
   .app-header .btn {
     margin-right: calc(-1 * var(--space-16));
+  }
+
+  /* Stays next to Log out instead of being spread to the middle. */
+  .app-header-profile {
+    margin-left: auto;
+    margin-right: calc(-1 * var(--space-24));
   }
 
   .app-header .container {

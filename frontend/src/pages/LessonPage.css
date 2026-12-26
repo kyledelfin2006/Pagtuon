@@ -1,10 +1,172 @@
+/* A lesson is read for a long time, so everything here is one size up. */
 .lesson-page {
-  box-sizing: content-box;
-  max-width: var(--reading-width);
-  margin-inline: auto;
-  padding: var(--space-16) var(--page-padding) var(--section-gap);
+  --text-title: var(--text-reading-title);
+  --text-section: var(--text-reading-section);
+  --text-card: var(--text-reading-card);
+  --text-caption: var(--text-body);
+
+  display: grid;
+  grid-template-columns: var(--outline-width) minmax(0, var(--sheet-width));
+  justify-content: center;
+  align-items: start;
+  column-gap: var(--space-48);
+  padding-block: var(--space-24) var(--section-gap);
 }
 
-.lesson-page > .back {
-  margin-bottom: var(--space-8);
+.lesson-page > * {
+  grid-column: 1 / -1;
+}
+
+.lesson-page > .outline {
+  grid-column: 1;
+  grid-row: span 2;
+}
+
+.lesson-page > :is(.lesson, .lesson-pager) {
+  grid-column: 2;
+}
+
+.lesson-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-16);
+  margin-bottom: var(--space-16);
+  color: var(--color-muted);
+}
+
+.lesson-page .lesson {
+  padding: var(--space-48);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  font-size: var(--text-reading);
+}
+
+/* A title that is jumped to keeps clear of the top of the window. */
+.lesson-page :is(h2[id], summary) {
+  scroll-margin-top: var(--space-64);
+}
+
+.lesson-page .markdown h2[id] {
+  margin-top: var(--space-24);
+  padding-top: var(--space-32);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.lesson-page .markdown summary h2[id] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-card);
+}
+
+.lesson-page .lesson-intro {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  border-radius: var(--radius-control);
+  background: var(--color-tint);
+}
+
+.lesson-page .lesson-intro code {
+  background: var(--color-white);
+}
+
+.lesson-page .markdown pre {
+  padding: var(--space-24);
+}
+
+/* Lines around every cell help the eye to stay in its row and column. */
+.lesson-page .markdown :is(th, td) {
+  padding: var(--space-12) var(--space-16);
+  border: var(--border) solid var(--color-line);
+}
+
+.lesson-page .markdown th {
+  background: var(--color-tint);
+}
+
+.lesson-page .markdown summary {
+  min-height: var(--space-64);
+  padding-inline: var(--space-12);
+}
+
+.lesson-page .markdown summary:hover {
+  background: var(--color-ground);
+}
+
+.lesson-page .quick-check {
+  scroll-margin-top: var(--space-64);
+}
+
+.lesson-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+}
+
+.lesson-pager a {
+  display: flex;
+  flex: 1 1 var(--card-min);
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+  border: var(--border) solid var(--color-control);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+  text-decoration: none;
+}
+
+.lesson-pager a:hover {
+  border-color: var(--color-blue);
+  background: var(--color-tint);
+}
+
+.lesson-pager .lesson-next {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.lesson-pager small {
+  display: block;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+}
+
+.lesson-pager svg {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
+@media (max-width: 64rem) {
+  /* Not a grid, so that the list of sections can stay at the top all the way down. */
+  .lesson-page {
+    display: block;
+    max-width: var(--sheet-width);
+  }
+}
+
+@media (max-width: 40rem) {
+  .lesson-page .lesson {
+    padding: var(--space-24) var(--space-16);
+  }
+
+  .lesson-page .lesson-intro {
+    padding: var(--space-16);
+  }
+
+  .lesson-page .markdown :is(th, td) {
+    padding: var(--space-8);
+  }
+
+  .lesson-page .markdown pre {
+    padding: var(--space-16);
+  }
 }

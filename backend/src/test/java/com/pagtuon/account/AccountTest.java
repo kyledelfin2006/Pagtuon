@@ -49,6 +49,21 @@ class AccountTest extends IntegrationTest {
     }
 
     @Test
+    void aUserSeesOnlyTheirOwnProfile() {
+        assertThat(newClient().get("/api/me").status()).isEqualTo(401);
+        register(newClient(), newEmail());
+        String email = register(newClient(), newEmail());
+
+        Response profile = logIn(newClient(), email).get("/api/me");
+
+        assertThat(profile.status()).isEqualTo(200);
+        assertThat(profile.json().propertyNames())
+                .containsExactlyInAnyOrder("displayName", "email", "role", "createdAt");
+        assertThat(profile.json().get("email").asString()).isEqualTo(email);
+        assertThat(profile.json().get("createdAt").asString()).isNotBlank();
+    }
+
+    @Test
     void passwordsAreStoredAsBcryptHashes() {
         String email = register(newClient(), newEmail());
 

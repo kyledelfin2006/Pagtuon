@@ -10,6 +10,8 @@ public interface UserRepository extends Repository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
+    Optional<User> findById(Long id);
+
     /**
      * Returns 0 when the email is taken. The unique constraint decides, so two simultaneous registrations
      * cannot both succeed. The role is left out on purpose: the database default is USER.

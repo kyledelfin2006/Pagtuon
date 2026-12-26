@@ -1,5 +1,7 @@
 package com.pagtuon.account.service;
 
+import com.pagtuon.account.domain.User;
+import com.pagtuon.account.dto.ProfileView;
 import com.pagtuon.account.dto.RegisterRequest;
 import com.pagtuon.account.dto.UserView;
 import com.pagtuon.account.repository.UserRepository;
@@ -46,6 +48,13 @@ public class AccountService implements UserDetailsService {
             throw ApiException.conflict("EMAIL_TAKEN", "An account with this email already exists.");
         }
         return loadUserByUsername(email).toView();
+    }
+
+    /** The account of a signed-in user. */
+    @Transactional(readOnly = true)
+    public ProfileView profile(long userId) {
+        User user = users.findById(userId).orElseThrow();
+        return new ProfileView(user.displayName(), user.email(), user.role(), user.createdAt());
     }
 
     /**
