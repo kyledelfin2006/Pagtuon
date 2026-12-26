@@ -301,4 +301,3 @@ test('the dark theme is readable and remembered', async ({ page }, testInfo) => 
   await page.reload()
   await expect(page.locator('html[data-theme="light"]')).toHaveCount(1)
 })
-

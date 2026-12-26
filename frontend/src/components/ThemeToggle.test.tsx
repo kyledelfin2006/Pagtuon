@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
+import { runInThisContext } from 'node:vm'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { ThemeToggle } from './ThemeToggle'
 
 /** What the page does before the app starts. */
-const startPage = () => new Function(readFileSync('public/theme.js', 'utf8'))()
+const startPage = () => runInThisContext(readFileSync('public/theme.js', 'utf8'))
 const device = (dark: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: dark }))
 const theme = () => document.documentElement.dataset.theme
 
