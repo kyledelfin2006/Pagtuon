@@ -8,6 +8,7 @@ import { LandingPage } from './pages/LandingPage'
 import { LessonPage } from './pages/LessonPage'
 import { LessonsPage } from './pages/LessonsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { ProgressPage } from './pages/ProgressPage'
 import { ScenarioPage } from './pages/ScenarioPage'
 
@@ -38,6 +39,7 @@ export function App() {
         <Route path="/lessons" element={<LessonsPage />} />
         <Route path="/lessons/:id" element={<LessonPage />} />
         <Route path="/progress" element={<ProgressPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

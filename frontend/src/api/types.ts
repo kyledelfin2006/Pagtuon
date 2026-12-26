@@ -2,6 +2,8 @@
 
 export type User = { id: number; email: string; displayName: string; role: 'USER' | 'ADMIN' }
 
+export type Profile = { displayName: string; email: string; role: User['role']; createdAt: string }
+
 export type ScenarioStatus = 'locked' | 'open' | 'done'
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
 

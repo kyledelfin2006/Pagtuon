@@ -215,6 +215,7 @@ Details:
 | `ProgressService` | `status`, `requireUnlocked`, `lockOrStart`, `needsLesson`, `finish`, `summary` | Rules on position and unlocking |
 | `LessonService` | `modules(userId)`, `view(userId, lessonId)`, `submitQuiz(userId, lessonId, answers)` | Lessons without their answers, and grading of quick checks |
 | `LessonController`, `ProgressController` | the `/api/lessons` and `/api/me/progress` endpoints | |
+| `account.ProfileController` | `GET /api/me` | The signed-in user's name, email, role and joining date |
 
 `QuizResult` returns `passed`, `wrongQuestionIds` and, **only when passed**, an explanation for each question. A failed attempt gets no explanations, because they would give the answers away. Missing or unknown question ids give 400.
 

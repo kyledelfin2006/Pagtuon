@@ -4,6 +4,7 @@ import type {
   Hint,
   Lesson,
   LessonModule,
+  Profile,
   Progress,
   QuizResult,
   Scenario,
@@ -104,5 +105,6 @@ export const api = {
   quiz: (lessonId: string, answers: Record<string, number>) =>
     request<QuizResult>('POST', `/lessons/${id(lessonId)}/quiz`, { answers }),
 
+  profile: () => request<Profile>('GET', '/me'),
   progress: () => request<Progress>('GET', '/me/progress'),
 }

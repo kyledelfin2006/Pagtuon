@@ -50,4 +50,8 @@ public class User {
     public Role role() {
         return role;
     }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
 }

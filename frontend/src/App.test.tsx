@@ -19,6 +19,7 @@ test('a second "please log in" reply does not make the app forget where to go af
       signedIn = true
       return json(200, {})
     }
+    if (signedIn && path === '/api/me') return json(200, { displayName: 'Ana' })
     if (signedIn) return path.includes('tracks') ? json(200, { scenarios: [] }) : json(200, { level: 1, totalXp: 0, skills: [], completedScenarios: [] })
     if (path.includes('progress')) await new Promise<void>((resolve) => (lateReply = resolve))
     return json(401, { code: 'UNAUTHENTICATED', message: 'Log in first.' })
