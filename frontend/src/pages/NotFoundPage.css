@@ -9,5 +9,5 @@
 .not-found > svg {
   width: var(--space-48);
   height: var(--space-48);
-  color: var(--color-blue);
+  color: var(--color-accent);
 }

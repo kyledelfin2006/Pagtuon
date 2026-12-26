@@ -40,7 +40,7 @@
   padding: var(--space-48);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-size: var(--text-reading);
 }
 
@@ -71,7 +71,7 @@
 }
 
 .lesson-page .lesson-intro code {
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .lesson-page .markdown pre {
@@ -116,14 +116,14 @@
   padding: var(--space-16) var(--space-24);
   border: var(--border) solid var(--color-control);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-family: var(--font-heading);
   font-weight: var(--weight-heading);
   text-decoration: none;
 }
 
 .lesson-pager a:hover {
-  border-color: var(--color-blue);
+  border-color: var(--color-accent);
   background: var(--color-tint);
 }
 

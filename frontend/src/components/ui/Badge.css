@@ -3,7 +3,7 @@
   padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-control);
   background: var(--color-tint);
-  color: var(--color-blue);
+  color: var(--color-accent);
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);
   line-height: var(--leading-heading);

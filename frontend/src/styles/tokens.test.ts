@@ -25,3 +25,10 @@ test('every token that is used exists', () => {
 
   expect(used.filter((name) => !defined.has(name))).toEqual([])
 })
+
+test('the dark theme gives every colour a value', () => {
+  const [light, dark] = readFileSync('src/styles/tokens.css', 'utf8').split(":root[data-theme='dark']")
+  const colours = (css: string) => css.match(/--color-[\w-]+(?=:)/g)?.sort()
+
+  expect(colours(dark!)).toEqual(colours(light!))
+})

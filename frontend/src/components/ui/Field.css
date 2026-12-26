@@ -17,8 +17,8 @@
   padding: var(--space-8) var(--space-12);
   border: var(--border) solid var(--color-control);
   border-radius: var(--radius-control);
-  background: var(--color-white);
-  color: var(--color-black);
+  background: var(--color-surface);
+  color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -45,7 +45,7 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--color-blue);
+  color: var(--color-accent);
   font-family: var(--font-heading);
   font-size: var(--text-body);
   font-weight: var(--weight-heading);

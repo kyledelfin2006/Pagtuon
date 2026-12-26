@@ -42,7 +42,7 @@
 }
 
 .hero-scene .bubble {
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 /* The one moment on arrival: two messages, then the error. The headline and the buttons never wait for it. */
@@ -96,7 +96,7 @@
 
 .landing-steps h3::before {
   content: counter(step) '. ';
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .landing-steps p {

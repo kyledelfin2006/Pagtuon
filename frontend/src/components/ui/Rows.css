@@ -2,7 +2,7 @@
 .rows {
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .rows > li {
