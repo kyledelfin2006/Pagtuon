@@ -1,0 +1,67 @@
+.progress-page {
+  display: grid;
+  gap: var(--space-24);
+  padding-block: var(--space-32) var(--section-gap);
+}
+
+.progress-page > section + section {
+  margin-top: var(--space-24);
+}
+
+.progress-page h2 {
+  margin-bottom: var(--space-16);
+}
+
+.progress-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-32);
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr));
+  gap: var(--space-24);
+}
+
+.skill-action {
+  margin-top: var(--space-8);
+}
+
+.completed > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--badge-column) var(--space-64);
+  align-items: center;
+  gap: 0 var(--space-16);
+}
+
+.completed a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  font-weight: var(--weight-medium);
+}
+
+.completed span {
+  color: var(--color-muted);
+}
+
+.completed strong {
+  text-align: right;
+}
+
+@media (max-width: 40rem) {
+  .progress-page {
+    padding-top: var(--space-16);
+  }
+
+  .completed > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .completed span {
+    grid-row: 2;
+  }
+}

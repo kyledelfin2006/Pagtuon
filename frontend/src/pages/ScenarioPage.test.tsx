@@ -107,6 +107,7 @@ test('a right answer waits for Continue, then shows the lesson', async () => {
 
   await choose('The status code')
   expect(await screen.findByText('Exactly.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus()
   expect(screen.getByText('What is wrong?')).toBeInTheDocument()
 
   vi.mocked(api.scenario).mockResolvedValue({ ...scenario, currentStep: null, requiredLessonId: 'l1' })

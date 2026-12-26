@@ -1,5 +1,7 @@
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useState } from 'react'
 import type { Option } from '../api/types'
+import { Button } from './ui/Button'
 
 type Props = { items: Option[]; order: string[]; onChange: (order: string[]) => void }
 
@@ -26,24 +28,22 @@ export function OrderStepsInput({ items, order, onChange }: Props) {
           <li key={id}>
             <span>{textOf.get(id)}</span>
             {/* aria-disabled instead of disabled: a disabled button would lose the keyboard focus. */}
-            <button
-              type="button"
-              className="secondary"
+            <Button
+              variant="secondary"
               aria-label={`Move up: ${textOf.get(id)}`}
               aria-disabled={index === 0}
               onClick={() => move(index, -1)}
             >
-              ↑
-            </button>
-            <button
-              type="button"
-              className="secondary"
+              <ArrowUp aria-hidden="true" />
+            </Button>
+            <Button
+              variant="secondary"
               aria-label={`Move down: ${textOf.get(id)}`}
               aria-disabled={index === order.length - 1}
               onClick={() => move(index, 1)}
             >
-              ↓
-            </button>
+              <ArrowDown aria-hidden="true" />
+            </Button>
           </li>
         ))}
       </ol>

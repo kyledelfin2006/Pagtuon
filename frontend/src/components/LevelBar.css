@@ -1,0 +1,15 @@
+.level {
+  display: grid;
+  flex: 0 1 var(--level-width);
+  gap: var(--space-8);
+}
+
+.level p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.level span {
+  color: var(--color-muted);
+}

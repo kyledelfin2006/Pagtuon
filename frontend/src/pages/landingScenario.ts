@@ -1,5 +1,5 @@
 /**
- * The first question of scenario 001, for visitors without an account. The API only shows scenarios to people who are
+ * The start and the end of scenario 001, for visitors without an account. The API only shows scenarios to people who are
  * logged in, so the text is repeated here. A test checks that it still matches the content file.
  */
 export const landingScenario = {
@@ -34,4 +34,49 @@ export const landingScenario = {
       feedback: 'The log says InsufficientBalanceException, so the payment was refused.',
     },
   ],
+  spot: {
+    question: 'Which line hides the real reason?',
+    lines: [
+      'try {',
+      '  return ResponseEntity.ok(service.pay(request));',
+      '} catch (Exception e) {',
+      '  return ResponseEntity.status(500).body("Something went wrong");',
+      '}',
+    ],
+    correctLine: 4,
+    feedback: {
+      correct: 'Yes. Every failure becomes the same 500 and the same message.',
+      incorrect: 'Look for where the response to the customer is decided.',
+    },
+  },
+  /** From the ticket, and the time from the log. */
+  payment: { amount: '500 pesos', balance: '320 pesos', time: '9:14' },
+  /** What the customer reads once the scenario is finished. */
+  clearMessage: 'Your balance is too low. Cash in and try again.',
 }
+
+/** Every scenario, in the order they are played. */
+export const scenarioGroups = [
+  {
+    difficulty: 'Beginner',
+    scenarios: [
+      { title: 'Something went wrong', skill: 'Can return useful API errors' },
+      { title: 'The vanishing payees', skill: 'Can design URLs that are safe to open' },
+    ],
+  },
+  {
+    difficulty: 'Intermediate',
+    scenarios: [
+      { title: 'Logged out again', skill: 'Can keep an API working across several servers' },
+      { title: 'Charged twice', skill: 'Can make payments safe to retry' },
+      { title: "Someone else's balance", skill: 'Can keep personal answers out of shared caches' },
+    ],
+  },
+  {
+    difficulty: 'Advanced',
+    scenarios: [
+      { title: 'The missing QR codes', skill: "Can tell 'not found' from 'could not check'" },
+      { title: 'One balance, spent twice', skill: 'Can protect a balance from simultaneous requests' },
+    ],
+  },
+]

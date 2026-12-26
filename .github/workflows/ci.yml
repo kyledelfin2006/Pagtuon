@@ -1,88 +1,158 @@
+# Continuous integration: the checks GitHub runs on every change. docs/ci.md explains them in more detail.
+#
+# Five jobs run in parallel, each on its own fresh machine, so none sees another's files:
+#   content      the published lessons and scenarios are valid
+#   backend      the Java code builds and its tests pass
+#   frontend     the web app has no unsafe HTML, type-checks, builds and passes its tests
+#   end-to-end   the whole demo starts in Docker, works in a real browser, and its images have no known holes
+#   security     the repository has no vulnerable dependencies, committed secrets or unsafe configuration
+#
+# Actions are pinned to a commit (the version is in the comment after it), so a moved tag cannot change
+# what runs here. Dependabot (.github/dependabot.yml) proposes the updates.
+
 name: CI
 
+# When it runs: on every pull request, and again when a change lands on main.
 on:
   pull_request:
   push:
     branches: [main]
 
+# The workflow's token may read the code and nothing else.
 permissions:
   contents: read
 
 jobs:
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Content: a quick check of the files in content/, so an author learns of a mistake without reading the
+  # results of the whole backend test suite.
+  # ---------------------------------------------------------------------------------------------------------------
   content:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Java 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
-          cache: maven
-      - run: chmod +x mvnw && ./mvnw -B test -Dtest=RealContentTest
+          cache: maven # keeps downloaded libraries between runs
 
+      # chmod: the wrapper script may have lost its "executable" bit, for example when committed from Windows.
+      - name: Validate the published lessons and scenarios
+        run: chmod +x mvnw && ./mvnw -B test -Dtest=RealContentTest
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Backend: compile, run every Java test and package the application.
+  # The tests that need a database start PostgreSQL themselves through Testcontainers, using the runner's Docker.
+  # ---------------------------------------------------------------------------------------------------------------
   backend:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Java 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
           cache: maven
-      - run: chmod +x mvnw && ./mvnw -B verify
 
+      - name: Build and test the backend
+        run: chmod +x mvnw && ./mvnw -B verify
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Frontend: the React web app.
+  # ---------------------------------------------------------------------------------------------------------------
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+
+      # "ci" installs exactly what package-lock.json lists, and fails if it disagrees with package.json.
+      - name: Install dependencies
+        run: npm ci
+
+      # A guard against cross-site scripting. The leading "!" turns the result around: the step fails when
+      # grep FINDS one of these, and passes when it finds none.
       - name: Refuse code that can turn text into HTML or script
         run: "! grep -rnE 'dangerouslySetInnerHTML|innerHTML *=|outerHTML *=|insertAdjacentHTML|document\\.write|eval\\(|new Function' src"
-      - run: npm run build
-      - run: npm test
 
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # End to end: the application as a user gets it, built into images and running together.
+  # ---------------------------------------------------------------------------------------------------------------
   end-to-end:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+
+      # Copies .env.example and fills in a random database password. It is discarded with the machine.
       - name: Write a throwaway .env
         run: sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
+
+      # Nothing is started here. Docker Compose only prints the merged production configuration, and jq fails
+      # the step unless:
+      #   - demo accounts are off and cookies are Secure, although the values below try to say otherwise
+      #   - Caddy is the only service that publishes a port
       - name: Check that production publishes only Caddy, and that .env cannot weaken it
         env:
           DEMO_USERS: "true"
           SESSION_COOKIE_SECURE: "false"
-          SITE_ADDRESS: pagtuon.example
+          SITE_ADDRESS: pagtuon.example # required by compose.prod.yaml; any value will do
         run: |
           docker compose -f compose.yaml -f compose.prod.yaml config --format json |
             jq -e '(.services.api.environment | .DEMO_USERS == "false" and .SESSION_COOKIE_SECURE == "true")
               and ([.services | to_entries[] | select(.value.ports) | .key] == ["caddy"])'
+
+      # .env selects the demo (COMPOSE_FILE). --wait returns once every health check passes.
       - name: Build the images, start the demo and wait until it is healthy
         run: docker compose up --build --wait
+
+      # Despite the step's name, this runs every test in frontend/e2e, against the demo started above.
       - name: Play scenario 001 in a browser
         working-directory: frontend
         run: |
           npm ci
           npx playwright install --with-deps chromium
           npm run e2e
+
+      # The two scans fail on HIGH or CRITICAL vulnerabilities that already have a fix. Those without one are
+      # skipped, because there is nothing to upgrade to.
       - name: Scan the API image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -90,6 +160,7 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: 1
+
       - name: Scan the web image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -97,19 +168,27 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: 1
-      - if: failure()
+
+      # Runs only when an earlier step failed, to show what the containers were doing.
+      - name: Show the container logs
+        if: failure()
         run: docker compose logs
 
+  # ---------------------------------------------------------------------------------------------------------------
+  # Security: scans the files in the repository. Nothing is built.
+  # ---------------------------------------------------------------------------------------------------------------
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Scan dependencies and look for committed secrets
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scan dependencies, secrets and configuration
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          scan-type: fs
+          scan-type: fs # scan a folder rather than an image
           scan-ref: .
           scanners: vuln,secret,misconfig
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: 1
+          exit-code: 1 # fail the job when something is found

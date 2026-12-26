@@ -1,0 +1,37 @@
+.public-header {
+  border-bottom: var(--border) solid var(--color-line);
+  background: var(--color-white);
+}
+
+.public-header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-block: var(--space-12);
+}
+
+.public-header nav {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.public-header-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+}
+
+/* The mark alone leaves room for both buttons. The name stays there for screen readers. */
+@media (max-width: 30rem) {
+  .public-header .brand img:last-child {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .public-header nav {
+    gap: var(--space-4);
+  }
+}

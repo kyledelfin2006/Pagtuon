@@ -1,3 +1,6 @@
+import './StepMeter.css'
+import { ProgressBar } from './ui/ProgressBar'
+
 type Props = {
   number: number
   count: number
@@ -13,11 +16,7 @@ export function StepMeter({ number, count, answered, lessonFirst }: Props) {
       <p>
         {lessonFirst ? `Lesson, then question ${number} of ${count}` : `Question ${number} of ${count}`}
       </p>
-      <span aria-hidden="true">
-        {Array.from({ length: count }, (_, index) => (
-          <span key={index} className={index < answered ? 'answered' : index === answered ? 'current' : undefined} />
-        ))}
-      </span>
+      <ProgressBar value={answered} max={count} label="Questions answered" />
     </div>
   )
 }

@@ -1,0 +1,26 @@
+.alert {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-radius: var(--radius-control);
+}
+
+.alert > svg {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
+.alert-success {
+  background: var(--color-success-ground);
+  color: var(--color-success);
+}
+
+.alert-error {
+  background: var(--color-error-ground);
+  color: var(--color-error);
+}
+
+.alert a {
+  color: inherit;
+  font-weight: var(--weight-medium);
+}

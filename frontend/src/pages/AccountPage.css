@@ -1,0 +1,52 @@
+.account-page main {
+  max-width: var(--form-width);
+  margin-inline: auto;
+  padding: var(--section-gap) var(--space-16);
+}
+
+.account-brand {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--control-height);
+  margin: 0 auto var(--space-16);
+}
+
+.account-card {
+  padding: var(--space-24);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+.account-card form {
+  display: grid;
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+}
+
+/* Always on the page, so that screen readers announce what appears in it. Takes no room while empty. */
+.account-card [role='alert']:empty {
+  position: absolute;
+}
+
+.account-card .btn {
+  margin-top: var(--space-8);
+}
+
+.account-switch {
+  margin-top: var(--space-16);
+  text-align: center;
+}
+
+.account-switch a {
+  display: inline-block;
+  padding-block: var(--space-8);
+  font-weight: var(--weight-medium);
+}
+
+@media (max-width: 40rem) {
+  .account-page main {
+    padding-block: var(--space-16);
+  }
+}

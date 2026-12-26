@@ -1,0 +1,14 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.brand img:first-child {
+  height: var(--brand-height);
+}
+
+.brand img:last-child {
+  height: var(--icon-large);
+  margin-top: var(--space-4);
+}

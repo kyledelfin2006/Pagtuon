@@ -1,0 +1,229 @@
+.customer-screen {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: var(--screen-width);
+  min-height: var(--screen-height);
+  padding: var(--screen-bezel);
+  border-radius: var(--radius-screen);
+  background: var(--color-black);
+}
+
+/* The volume and power buttons on the side. */
+.customer-screen::before,
+.customer-screen::after {
+  position: absolute;
+  top: calc(var(--space-64) + var(--space-32));
+  left: 100%;
+  width: var(--screen-button);
+  height: var(--space-64);
+  border-radius: 0 var(--screen-button) var(--screen-button) 0;
+  background: var(--color-black);
+  content: '';
+}
+
+.customer-screen::after {
+  top: calc(3 * var(--space-64));
+  height: var(--space-32);
+}
+
+.customer-screen-display {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  overflow: hidden;
+  border-radius: calc(var(--radius-screen) - var(--screen-bezel));
+  background: var(--color-white);
+}
+
+/* The gesture bar, above the message. */
+.customer-screen-display::after {
+  position: absolute;
+  bottom: var(--space-8);
+  left: 50%;
+  width: var(--space-64);
+  height: var(--space-4);
+  border-radius: var(--space-4);
+  background: var(--color-black);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.phone-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-8) var(--space-24) var(--space-4);
+  background: var(--color-tint);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+
+.phone-camera {
+  position: absolute;
+  top: var(--space-12);
+  left: 50%;
+  width: var(--screen-camera);
+  height: var(--screen-camera);
+  border-radius: var(--radius-round);
+  background: var(--color-black);
+  transform: translateX(-50%);
+}
+
+.phone-signals {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.phone-signals svg {
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+.customer-screen-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-tint);
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+}
+
+.customer-screen-title svg {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+.customer-screen-form {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-16) var(--space-16) var(--space-32);
+}
+
+.customer-screen-receiver {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--space-12);
+  border-bottom: var(--border) solid var(--color-line);
+  color: var(--color-muted);
+}
+
+.customer-screen-receiver span {
+  color: var(--color-black);
+  font-weight: var(--weight-medium);
+}
+
+.customer-screen-amount {
+  margin-block: var(--space-48) auto;
+  font-family: var(--font-heading);
+  font-size: var(--text-title);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+  text-align: center;
+}
+
+/* Grey, because blue is for what the visitor can press. */
+.drawn-button {
+  display: block;
+  padding: var(--space-8);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-ground);
+  color: var(--color-muted);
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+/* Both messages share one place, so that the new one replaces the old one. */
+.customer-screen-result {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+}
+
+/* Dims the form behind the message. */
+.customer-screen-result::before {
+  align-self: stretch;
+  background: color-mix(in srgb, var(--color-blue) 20%, transparent);
+  content: '';
+}
+
+.customer-screen-result::before,
+.customer-screen-result > * {
+  grid-area: 1 / 1;
+}
+
+.vague,
+.clear {
+  position: relative;
+  padding: var(--space-24) var(--space-16) var(--space-32);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-white);
+  font-weight: var(--weight-medium);
+}
+
+.vague > p,
+.clear > p:first-child {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.vague {
+  color: var(--color-error);
+}
+
+.clear svg {
+  color: var(--color-blue);
+}
+
+.customer-screen-result svg {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
+.customer-screen-result .drawn-button {
+  margin-top: var(--space-24);
+}
+
+.customer-screen-balance {
+  margin-top: var(--space-8);
+  padding-left: var(--space-32);
+  font-weight: var(--weight-regular);
+}
+
+.changing .vague {
+  animation: sheet-down var(--motion-arrive) calc(2 * var(--motion-pause)) ease-in both;
+}
+
+.changing .clear {
+  animation: sheet-up var(--motion-arrive) calc(3 * var(--motion-pause)) ease-out both;
+}
+
+/* No fading, because half transparent text is hard to read. */
+@keyframes sheet-up {
+  from {
+    visibility: hidden;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-down {
+  to {
+    visibility: hidden;
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .changing .vague {
+    display: none;
+  }
+
+  .changing .clear {
+    animation: none;
+  }
+}

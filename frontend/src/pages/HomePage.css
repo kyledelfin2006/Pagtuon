@@ -1,0 +1,143 @@
+.dashboard {
+  display: grid;
+  gap: var(--space-24);
+  padding-block: var(--space-32) var(--section-gap);
+}
+
+.dashboard-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-32);
+}
+
+.next {
+  display: grid;
+  gap: var(--space-24);
+  padding: var(--space-24);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+.next-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+
+.next-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-32);
+}
+
+.next-action > div {
+  display: grid;
+  flex: 0 1 var(--level-width);
+  gap: var(--space-8);
+}
+
+.all-done {
+  justify-items: start;
+  gap: var(--space-12);
+}
+
+.all-done svg {
+  width: var(--avatar);
+  height: var(--avatar);
+  color: var(--color-blue);
+}
+
+.all-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+  margin-top: var(--space-24);
+}
+
+.all-top p,
+.all-top + p {
+  color: var(--color-muted);
+}
+
+.scenario-list {
+  margin-top: var(--space-16);
+}
+
+.scenario-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) var(--badge-column) var(--link-column);
+  align-items: center;
+  justify-items: start;
+  gap: var(--space-4) var(--space-12);
+}
+
+.scenario-name {
+  font-weight: var(--weight-medium);
+}
+
+.locked .scenario-name,
+.locked .status {
+  color: var(--color-muted);
+}
+
+.status {
+  display: inline-flex;
+  color: var(--color-blue);
+}
+
+.done .status {
+  color: var(--color-success);
+}
+
+.status svg {
+  width: var(--icon-large);
+  height: var(--icon-large);
+}
+
+.scenario-list a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  min-height: var(--control-height);
+  font-weight: var(--weight-medium);
+}
+
+@media (max-width: 40rem) {
+  /* Keeps the main button on the first screen of a small phone. */
+  .dashboard {
+    padding-top: var(--space-16);
+  }
+
+  .next {
+    gap: var(--space-16);
+  }
+
+  .level {
+    flex-basis: 100%;
+  }
+
+  .next-action {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .next-action > div {
+    flex: none;
+  }
+
+  .scenario-list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .scenario-list a {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+}

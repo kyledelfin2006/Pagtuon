@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import type { Answer, Step } from '../api/types'
 import { ChoiceInput } from './ChoiceInput'
 import { OrderStepsInput } from './OrderStepsInput'
 import { SpotBugInput } from './SpotBugInput'
+import './StepForm.css'
+import { Button } from './ui/Button'
 
 type Props = {
   step: Step
@@ -10,10 +12,14 @@ type Props = {
   disabled: boolean
   busy: boolean
   onSubmit: (answer: Answer) => void
+  /** What to do once the step is answered. Takes the place of the submit button. Null for nothing. */
+  next?: ReactNode
+  /** Feedback on the answer. */
+  children?: ReactNode
 }
 
 /** Use the step id as the key, so that each step starts without an answer. */
-export function StepForm({ step, disabled, busy, onSubmit }: Props) {
+export function StepForm({ step, disabled, busy, onSubmit, next, children }: Props) {
   const [answer, setAnswer] = useState<Answer | null>(
     step.type === 'order_steps' ? { order: step.items.map((item) => item.id) } : null,
   )
@@ -48,9 +54,16 @@ export function StepForm({ step, disabled, busy, onSubmit }: Props) {
           <OrderStepsInput items={step.items} order={answer.order} onChange={(order) => setAnswer({ order })} />
         )}
       </fieldset>
-      <button type="submit" disabled={disabled || !answer}>
-        {busy ? 'Submitting…' : 'Submit answer'}
-      </button>
+      {children}
+      {next !== null && (
+        <div className="step-action">
+          {next ?? (
+            <Button type="submit" disabled={disabled || !answer}>
+              {busy ? 'Submitting…' : 'Submit answer'}
+            </Button>
+          )}
+        </div>
+      )}
     </form>
   )
 }

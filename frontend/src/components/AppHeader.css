@@ -1,0 +1,77 @@
+.app-header {
+  border-bottom: var(--border) solid var(--color-line);
+  background: var(--color-white);
+}
+
+.app-header .container {
+  display: flex;
+  align-items: center;
+  gap: 0 var(--space-32);
+}
+
+.app-header-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+}
+
+.app-header nav {
+  display: flex;
+  gap: var(--space-8);
+  margin-right: auto;
+}
+
+.app-header nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-64);
+  padding-inline: var(--space-12);
+  border-block: var(--focus-ring) solid transparent;
+  color: var(--color-muted);
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+  text-decoration: none;
+}
+
+.app-header nav a:hover {
+  color: var(--color-blue);
+}
+
+.app-header nav a.active {
+  border-bottom-color: var(--color-blue);
+  color: var(--color-blue);
+}
+
+.app-header nav a:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring));
+}
+
+/* The words line up with the edge of the page, not the invisible button around them. */
+.app-header .btn {
+  margin-right: calc(-1 * var(--space-24));
+}
+
+@media (max-width: 40rem) {
+  .app-header .btn {
+    margin-right: calc(-1 * var(--space-16));
+  }
+
+  .app-header .container {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-top: var(--space-8);
+  }
+
+  .app-header nav {
+    order: 3;
+    width: 100%;
+    gap: 0;
+  }
+
+  .app-header nav a {
+    flex: 1;
+    height: var(--space-48);
+    padding-inline: var(--space-4);
+  }
+}

@@ -51,9 +51,22 @@ scenario ──> progress ──> content
 | `scenario` | Playing a scenario: grading, hints, track list | `attempts`, `hint_usage` |
 | `common` | Errors, request size limit, security event log (an addition to the spec's tree) | none |
 
-Controllers in `scenario` and `progress` also use `account.CurrentUser` to learn who is calling. No arrow points backwards, so each package can be read after the ones it depends on.
+Controllers in `scenario` and `progress` also use `account.security.CurrentUser` to learn who is calling. No arrow points backwards, so each package can be read after the ones it depends on.
 
-The code uses plain controller → service → repository layers, not hexagonal ports and adapters. The spec's tree has four flat packages, and ports with a single implementation would add files without benefit.
+Inside each feature, classes are grouped by layer:
+
+| Sub-package | Holds | In |
+|---|---|---|
+| `controller` | HTTP endpoints | `account`, `progress`, `scenario` |
+| `service` | Use cases and their rules; in `content`, the loader, validator and catalog | all features |
+| `repository` | Spring Data interfaces | `account`, `progress`, `scenario` |
+| `domain` | Entities, content records and pure rules such as `XpRules` | all features |
+| `dto` | Request and response records | `account`, `progress`, `scenario`, `common` |
+| Others | `account.security`, `scenario.mapper`, `content.config`, `content.exception`, `common.exception`, `common.web`, `common.logging` | as named |
+
+Java treats each sub-package as separate, so a class used from another layer has to be `public`. The dependency arrows above are a convention that the compiler does not enforce.
+
+The code uses plain controller → service → repository layers, not hexagonal ports and adapters, because ports with a single implementation would add files without benefit.
 
 ---
 
@@ -362,16 +375,17 @@ The Java tests start PostgreSQL through Testcontainers, so Docker must be runnin
 React 19, TypeScript, Vite, React Router; plain CSS, no component library.
 
 - `api/client.ts`: one `request()` that adds the CSRF header, parses `ApiError`, and redirects to log in on 401. `api/types.ts` mirrors the Java views.
-- `pages/`: `LandingPage` (`/`, for visitors), `AccountPage` (log in and register), `HomePage` (`/scenarios`), `ScenarioPage`, `LessonsPage`, `LessonPage`, `ProgressPage`.
-- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `StepMeter`, `Markdown`, `HowItWorks`, `ChatMessage`, `FittedText`, `SkillBoard`.
-- `FittedText` stretches or squeezes each line of lettering to fill its box, using the width axis of the Archivo font. Sizes are set from script on `element.style`, which the Content Security Policy allows.
-- `LandingPage` repeats the first question of scenario 001, answer included, because the API shows scenarios only to people who are logged in. A test keeps the text equal to the content file.
+- `pages/`: `LandingPage` (`/`, for visitors), `AccountPage` (log in and register), `HomePage` (`/scenarios`, the dashboard), `ScenarioPage`, `LessonsPage`, `LessonPage`, `ProgressPage`, `NotFoundPage`.
+- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `StepMeter`, `Markdown`, `HowItWorks`, `ChatMessage`, `PublicHeader`, `AppHeader`, and the shared parts in `ui/` (`Button`, `Card`, `Alert`, `Field`, `PasswordField`, `Badge`, `ProgressBar`, `LoadState`, `Tabs`, `BackLink`).
+- `styles/tokens.css` holds every colour, font, size and distance. `tokens.test.ts` refuses raw values in any other stylesheet. `styles/base.css` sets the defaults for plain elements, and each component has its own stylesheet next to it.
+- `LandingPage` lets a visitor play the start of scenario 001. `landingScenario.ts` repeats two of its questions with their answers, its final message, and the title and skill of every scenario, because the API shows scenarios only to people who are logged in. A test keeps the text equal to the content files. Its parts are in `components/landing/`: `CustomerScreen`, `TryScenario` and `ScenarioList`.
 - `ChatPanel` fills the left side of the scenario screen. It has a tab for the group chat, then one per character who has messaged the learner, and shows the open chat with names, roles and bubbles.
 - `toConversations(messages, revealedHints)` is a pure function that groups the API data into threads, so it is easy to unit test.
 - A new hint opens that character's personal chat and is announced to screen readers. Conversations can be switched by keyboard.
 - `OrderStepsInput` uses Move up and Move down buttons, so the keyboard works with no drag library.
 - `Markdown` uses `react-markdown` with `rehype-sanitize`, as set out in section 5, and `remark-gfm` for tables.
-- `HowItWorks` explains the scenario screen. It can be closed and opened again, and the browser remembers the choice.
+- `HowItWorks` explains the scenario screen in a dialog that opens from the question mark next to the title.
+- Below 60rem the scenario screen shows the chat, the evidence or the task, one at a time. A new scenario starts with the chat, and one that was started opens at the task.
 - When several requests get a 401 together, only the first one moves the visitor to log in, so the app still knows which page to return to.
 - Vite proxies `/api` in development and nginx does in production, so everything is same-origin and needs no CORS.
 

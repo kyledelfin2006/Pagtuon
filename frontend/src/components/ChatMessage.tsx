@@ -1,3 +1,5 @@
+import './ChatMessage.css'
+
 type Props = { from: string; role: string; text: string; mine?: boolean }
 
 export function ChatMessage({ from, role, text, mine = false }: Props) {

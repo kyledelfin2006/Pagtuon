@@ -1,5 +1,6 @@
 import mark from '../assets/mark.png'
 import wordmark from '../assets/wordmark.png'
+import './Brand.css'
 
 export function Brand() {
   return (

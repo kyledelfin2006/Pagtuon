@@ -1,0 +1,13 @@
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+  padding-block: var(--space-64);
+  text-align: center;
+}
+
+.not-found > svg {
+  width: var(--space-48);
+  height: var(--space-48);
+  color: var(--color-blue);
+}

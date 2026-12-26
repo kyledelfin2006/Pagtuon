@@ -1,0 +1,18 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back svg {
+  width: var(--icon);
+  height: var(--icon);
+}
