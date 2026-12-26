@@ -24,7 +24,7 @@ test('a second "please log in" reply does not make the app forget where to go af
     return json(401, { code: 'UNAUTHENTICATED', message: 'Log in first.' })
   })
 
-  render(<MemoryRouter><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/scenarios']}><App /></MemoryRouter>)
   await screen.findByRole('heading', { name: 'Log in' })
   await act(async () => lateReply())
 

@@ -31,8 +31,11 @@ async function expectAccessible(page: Page) {
 
 async function register(page: Page) {
   await page.goto('/')
-  await expect(page).toHaveURL(/\/login$/)
-  await press(page, 'link', 'Create an account')
+  await expect(page.getByRole('heading', { name: 'Train for the job, not just the exam.' })).toBeVisible()
+  await expectAccessible(page)
+  await press(page, 'link', 'Start the first scenario')
+  await expect(page).toHaveURL(/\/register$/)
+  await expectAccessible(page)
   await tabTo(page, 'textbox', 'Name')
   await page.keyboard.type('<script>alert(1)</script>')
   await page.keyboard.press('Tab')

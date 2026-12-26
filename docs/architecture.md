@@ -220,7 +220,7 @@ Details:
 - `AnswerResult(correct, feedback, xpEarned, nextStepId)`
 - `HintView(stepId, level, from, text, cost)`, shown as a personal message from `from`
 - Messages and evidence hold nothing secret, so the content records are sent as they are
-- `ScenarioView(id, title, skill, xp, status, messages, evidence, currentStep, revealedHints, requiredLessonId)`
+- `ScenarioView(id, title, skill, xp, status, messages, evidence, stepNumber, stepCount, currentStep, requiredLessonId, revealedHints)`
 - `StepView` holds id, type, question and choices (id and text), lines or items, plus `nextHint` (whom to message and the cost, never the text; null when none are left) and `suggestHint` (true after two wrong answers).
 - `revealedHints` covers the whole scenario, in the order revealed.
 - order_steps items use a shuffle seeded by user, scenario and step, so they do not jump around on reload. They are sorted by id first, so that undoing the shuffle cannot reveal the order in the file. Authors should not use ids that give the order away.
@@ -362,9 +362,11 @@ The Java tests start PostgreSQL through Testcontainers, so Docker must be runnin
 React 19, TypeScript, Vite, React Router; plain CSS, no component library.
 
 - `api/client.ts`: one `request()` that adds the CSRF header, parses `ApiError`, and redirects to log in on 401. `api/types.ts` mirrors the Java views.
-- `pages/`: `AccountPage` (log in and register), `HomePage`, `ScenarioPage`, `LessonsPage`, `LessonPage`, `ProgressPage`.
-- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `Markdown`, `HowItWorks`.
-- `ChatPanel` fills the left side of the scenario screen. It lists the group chat first, then one personal chat per character who has messaged the learner, and shows the open chat with names, roles and bubbles.
+- `pages/`: `LandingPage` (`/`, for visitors), `AccountPage` (log in and register), `HomePage` (`/scenarios`), `ScenarioPage`, `LessonsPage`, `LessonPage`, `ProgressPage`.
+- `components/`: `Layout`, `ChatPanel`, `EvidencePanel`, `StepForm`, `ChoiceInput`, `SpotBugInput`, `OrderStepsInput`, `LessonContent`, `QuickCheck`, `LevelBar`, `StepMeter`, `Markdown`, `HowItWorks`, `ChatMessage`, `FittedText`, `SkillBoard`.
+- `FittedText` stretches or squeezes each line of lettering to fill its box, using the width axis of the Archivo font. Sizes are set from script on `element.style`, which the Content Security Policy allows.
+- `LandingPage` repeats the first question of scenario 001, answer included, because the API shows scenarios only to people who are logged in. A test keeps the text equal to the content file.
+- `ChatPanel` fills the left side of the scenario screen. It has a tab for the group chat, then one per character who has messaged the learner, and shows the open chat with names, roles and bubbles.
 - `toConversations(messages, revealedHints)` is a pure function that groups the API data into threads, so it is easy to unit test.
 - A new hint opens that character's personal chat and is announced to screen readers. Conversations can be switched by keyboard.
 - `OrderStepsInput` uses Move up and Move down buttons, so the keyboard works with no drag library.

@@ -8,7 +8,7 @@ export function LessonsPage() {
   const { data: modules, error, reload } = useLoad('lessons', api.lessons)
   if (!modules) return <Waiting error={error} onRetry={reload} />
   return (
-    <div className="page">
+    <div className="page narrow">
       <title>Lessons | Pagtuon</title>
       <h1>Lessons</h1>
       {modules.map(({ module, lessons }) => (

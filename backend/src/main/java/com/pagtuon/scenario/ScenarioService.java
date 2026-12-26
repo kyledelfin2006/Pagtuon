@@ -54,7 +54,8 @@ public class ScenarioService {
                         >= WRONG_ANSWERS_BEFORE_SUGGESTING_A_HINT);
         return new ScenarioView(
                 scenario.id(), scenario.title(), scenario.skill(), scenario.xp(), status,
-                scenario.messages(), scenario.evidence(), step,
+                scenario.messages(), scenario.evidence(),
+                scenario.numberOf(stepId), scenario.steps().size(), step,
                 lessonFirst ? scenario.lessonId() : null,
                 used.stream()
                         .filter(usage -> ScenarioViewMapper.stillExists(scenario, usage))

@@ -27,4 +27,13 @@ public record Scenario(
     public String firstStepAfterLesson() {
         return steps.get(lessonAfterStep).next();
     }
+
+    /** Where a step comes in the scenario, counting from 1. */
+    public int numberOf(String stepId) {
+        int number = 1;
+        for (String id = start; !id.equals(stepId); id = steps.get(id).next()) {
+            number++;
+        }
+        return number;
+    }
 }

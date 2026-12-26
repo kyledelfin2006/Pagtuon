@@ -12,6 +12,8 @@ export type ScenarioSummary = {
   difficulty: Difficulty
   xp: number
   status: ScenarioStatus
+  /** The first message, which shows what the scenario is about. */
+  opening: Message
 }
 
 export type Message = { from: string; role: string; text: string; channel: 'group' | 'direct' }
@@ -38,6 +40,9 @@ export type Scenario = {
   status: ScenarioStatus
   messages: Message[]
   evidence: Evidence[]
+  /** Counts from 1. While a lesson has to be passed, this is the question after it. */
+  stepNumber: number
+  stepCount: number
   /** Null while the quick check of requiredLessonId still has to be passed. */
   currentStep: Step | null
   requiredLessonId: string | null
