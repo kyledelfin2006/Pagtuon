@@ -5,16 +5,18 @@
   "skill": "Can make payments safe to retry",
   "difficulty": "intermediate",
   "lessonId": "idempotency",
-  "lessonAfterStep": "diagnose",
+  "lessonAfterStep": "refund",
   "xp": 100,
   "messages": [
     { "from": "Aling Nena", "role": "Customer", "text": "I paid 500 pesos once, and you took 1,000!" },
     { "from": "Ma'am Reyes", "role": "Product Manager", "text": "She tapped Pay once. The app was slow for 30 seconds, then it said the payment was sent." },
+    { "from": "Ate Liza", "role": "Customer Support", "text": "14 customers have the same problem, all between 10:00 and 10:40. The network was bad then." },
     { "from": "Sir Ramon", "role": "CEO", "text": "Return her money now. Then make sure this can't happen again." },
     { "from": "Kuya Migs", "role": "Senior Developer", "text": "Compare the two requests in the log. The key is a number the app makes up for each tap on Pay." }
   ],
   "evidence": [
-    { "type": "log", "content": "10:02:11  POST /payments  key 9b1d  amount 500  201 Created  pay_81  (client disconnected before the reply)\n10:02:41  POST /payments  key 9b1d  amount 500  201 Created  pay_82" }
+    { "type": "log", "content": "10:02:11  POST /payments  key 9b1d  amount 500  201 Created  pay_81  (client disconnected before the reply)\n10:02:41  POST /payments  key 9b1d  amount 500  201 Created  pay_82" },
+    { "type": "ticket", "content": "Ticket 164, answer from the bank\npay_81  500 pesos  completed\npay_82  500 pesos  completed" }
   ],
   "start": "diagnose",
   "steps": {
@@ -26,8 +28,21 @@
       ],
       "choices": [
         { "id": "a", "text": "The customer paid twice by accident", "correct": false, "feedback": "Both requests have the same key, so they come from one tap." },
-        { "id": "b", "text": "The first payment failed, so the app sent it again", "correct": false, "feedback": "It didn't fail. The log says 201 Created. Only the reply was lost." },
-        { "id": "c", "text": "The first payment worked, but its reply was lost and the app tried again", "correct": true, "feedback": "Right. After a timeout, the app can't tell a lost request from a lost reply." }
+        { "id": "b", "text": "The first payment failed on our server, so the app sent it again", "correct": false, "feedback": "It didn't fail. The log says 201 Created. Only the reply was lost." },
+        { "id": "c", "text": "The payment worked, but the app didn't hear and tried again", "correct": true, "feedback": "Right. After a timeout, the app can't tell a lost request from a lost reply." }
+      ],
+      "next": "refund"
+    },
+    "refund": {
+      "type": "choice",
+      "question": "What do we do for Aling Nena right now?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "How many payments did she want to make?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Refund one of the two payments, and tell her which one stays", "correct": true, "feedback": "She wanted to pay once. One payment stays and one goes back." },
+        { "id": "b", "text": "Refund both payments, to be safe, and ask her to pay again", "correct": false, "feedback": "Then her payment never happened, and the receiver loses the money." },
+        { "id": "c", "text": "Wait until the bug is fixed", "correct": false, "feedback": "The refund doesn't depend on the fix, and she needs her money today." }
       ],
       "next": "spot"
     },
@@ -72,6 +87,32 @@
         "correct": "Exactly. The database lets only one request through, and every retry gets the first answer.",
         "incorrect": "Not safe yet. Think of two copies arriving together: only one may reach the charge."
       },
+      "next": "review"
+    },
+    "review": {
+      "type": "choice",
+      "question": "A teammate's version first looks for the key, and saves it only if it isn't there. What is wrong with that?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Imagine both copies are looking at exactly the same time. What does each of them see?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Nothing, it does the same in two steps", "correct": false, "feedback": "Another request can run between the two steps." },
+        { "id": "b", "text": "Two copies can both find nothing", "correct": true, "feedback": "Right. If they arrive together, both would charge. Looking and saving must be one step, so the database has to refuse the second copy." },
+        { "id": "c", "text": "Looking for the key makes payments too slow", "correct": false, "feedback": "It is quick. The problem is what can happen between looking and saving." }
+      ],
+      "next": "client"
+    },
+    "client": {
+      "type": "choice",
+      "question": "The app hears nothing for 30 seconds. What should it do next?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "The key stands for one tap on Pay. Has she tapped again?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Send the same request again with the same key", "correct": true, "feedback": "Right. If the first one worked, the server answers from it. If it never arrived, the payment happens now." },
+        { "id": "b", "text": "Tell the customer that the payment failed", "correct": false, "feedback": "The app doesn't know that. She might pay again in another way." },
+        { "id": "c", "text": "Send the payment again, with a new key for the new request", "correct": false, "feedback": "The server would see a new payment, and she would be charged twice again." }
+      ],
       "next": "transfer"
     },
     "transfer": {
@@ -80,7 +121,7 @@
       "choices": [
         { "id": "a", "text": "Charge 5,000, because the amount is different", "correct": false, "feedback": "The key promises that this is the same payment. Something is wrong in the app." },
         { "id": "b", "text": "Return the result of the 500 payment", "correct": false, "feedback": "The app would believe that 5,000 was paid." },
-        { "id": "c", "text": "Refuse with 422 and say the key was used for another request", "correct": true, "feedback": "Correct. Nothing is charged, and the developers of the app can find their mistake." }
+        { "id": "c", "text": "Refuse with 422 and explain the problem", "correct": true, "feedback": "Correct. Say that the key was used for another request. Nothing is charged, and the developers of the app can find their mistake." }
       ],
       "next": null
     }

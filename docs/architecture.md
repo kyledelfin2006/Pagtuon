@@ -30,7 +30,7 @@ Characters talk to the learner the way colleagues do: in a **group chat** or thr
 | Suggestion after two wrong answers | A prompt to message that same character |
 | Answers and their feedback | The answer area on the right, as the spec's screen table says |
 
-- **Content format:** each message gets one optional field, `channel`: `group` (default) or `direct`. The spec's scenario 001 file stays valid word for word, and all four of its messages appear in the group chat, including the one from Aling Nena, the customer. Moving a message to a personal chat is a one-word content edit.
+- **Content format:** each message gets one optional field, `channel`: `group` (default) or `direct`. The spec's scenario 001 is still recognisable: its messages and steps are there, with more evidence and steps added. All of its messages appear in the group chat, including the one from Aling Nena, the customer. Moving a message to a personal chat is a one-word content edit.
 - **Group name:** the scenario title, so no name is invented.
 - **History stays:** the API returns every hint already revealed in the scenario, not only the current step's, so personal chats keep their history like a real chat app.
 - **No free typing:** learners send answers and hint requests through controls. Typed conversation would need AI replies, which the spec excludes from the MVP.
@@ -341,13 +341,13 @@ Display names are 1 to 50 characters without control characters. They are stored
 |---|---|
 | `XpRulesTest`, `GraderTest` | The rules, without Spring or a database |
 | `ContentLoaderTest` | Every way to break a content file is caught, and stops startup |
-| `RealContentTest` | The published content is valid, and the lessons and scenarios are in the right order |
+| `RealContentTest` | The published content is valid, lessons are in teaching order, and scenarios go from easy to hard |
 | `AccountTest` | Log in, CSRF, cookies, headers, roles, rate limits, nothing secret in the logs |
 | `DemoUsersTest` | The accounts in the README can log in with the right role, and restarting does not duplicate them |
 | `ScenarioTest` | A full playthrough, XP, replays, simultaneous submits, two users kept apart |
 | `LessonTest` | Quick checks and retries |
 | `LeakTest` | No response holds answers, feedback or hints that were not earned |
-| `AcceptanceTest` | The spec's "Done when" list with the real content, and all three scenarios played to the end |
+| `AcceptanceTest` | The spec's "Done when" list with the real content, and every scenario played to the end from its content file |
 | `frontend/src/**/*.test.*` | Keyboard use, chat grouping, harmless Markdown, error handling, returning to the right page after log in |
 | `frontend/e2e` | Scenario 001 in a real browser with only a keyboard, plus accessibility and policy checks |
 

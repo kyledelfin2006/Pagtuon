@@ -3,15 +3,27 @@ package com.pagtuon;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pagtuon.ApiClient.Response;
+import com.pagtuon.content.ChoiceStep;
+import com.pagtuon.content.ContentCatalog;
+import com.pagtuon.content.OrderStepsStep;
+import com.pagtuon.content.QuizQuestion;
+import com.pagtuon.content.Scenario;
+import com.pagtuon.content.SpotBugStep;
+import com.pagtuon.content.Step;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /** The "Done when" list of the build spec, played over HTTP with the real content. */
 @TestPropertySource(properties = "pagtuon.content.path=../content")
 class AcceptanceTest extends IntegrationTest {
+
+    @Autowired
+    private ContentCatalog catalog;
 
     @Test
     void aNewUserFinishesScenarioOneWithThreeHintsAndFiftyXp() {
@@ -28,6 +40,8 @@ class AcceptanceTest extends IntegrationTest {
             assertThat(hint.get("cost").asInt()).isEqualTo(cost);
         }
         answer(learner, "fix", "choiceId", "b");
+        answer(learner, "message", "choiceId", "c");
+        answer(learner, "unexpected", "choiceId", "c");
         assertThat(answer(learner, "transfer", "choiceId", "b").json().get("xpEarned").asInt()).isEqualTo(50);
         assertThat(answer(learner, "transfer", "choiceId", "b").status()).isEqualTo(409);
 
@@ -40,35 +54,26 @@ class AcceptanceTest extends IntegrationTest {
         assertThat(newLearner().get("/api/me/progress").json().get("totalXp").asInt()).isZero();
     }
 
+    /** Plays the content files themselves, so a new scenario is covered without a change here. */
     @Test
     void theScenariosUnlockInOrderAndCanAllBeFinished() {
         ApiClient learner = newLearner();
-        assertThat(answer(learner, "backend-002", "diagnose", "choiceId", "c").status()).isEqualTo(403);
 
-        answer(learner, "diagnose", "choiceId", "b");
-        pass(learner, "http-status-codes", Map.of("q1", 1, "q2", 2, "q3", 0));
-        answer(learner, "spot", "line", 4);
-        answer(learner, "fix", "choiceId", "b");
-        assertThat(answer(learner, "transfer", "choiceId", "b").json().get("xpEarned").asInt()).isEqualTo(100);
+        for (Scenario scenario : catalog.scenarios()) {
+            catalog.previousOf(scenario).ifPresent(previous -> assertThat(
+                    newLearner().get("/api/scenarios/" + scenario.id()).status()).as(scenario.id()).isEqualTo(403));
+            Response last = null;
+            for (String id = scenario.start(); id != null; id = scenario.steps().get(id).next()) {
+                if (id.equals(scenario.firstStepAfterLesson())) {
+                    passQuickCheck(learner, scenario.lessonId());
+                }
+                last = answerCorrectly(learner, scenario.id(), id, scenario.steps().get(id));
+                assertThat(last.json().get("correct").asBoolean()).as(scenario.id() + " " + id).isTrue();
+            }
+            assertThat(last.json().get("xpEarned").asInt()).as(scenario.id()).isEqualTo(100);
+        }
 
-        answer(learner, "backend-002", "diagnose", "choiceId", "c");
-        pass(learner, "statelessness", Map.of("q1", 1, "q2", 0, "q3", 2, "q4", 0));
-        answer(learner, "backend-002", "spot", "line", 2);
-        answer(learner, "backend-002", "fix", "choiceId", "b");
-        assertThat(answer(learner, "backend-002", "transfer", "choiceId", "b").json().get("xpEarned").asInt())
-                .isEqualTo(100);
-
-        answer(learner, "backend-003", "diagnose", "choiceId", "c");
-        pass(learner, "idempotency", Map.of("q1", 2, "q2", 0, "q3", 1, "q4", 0));
-        answer(learner, "backend-003", "spot", "line", 5);
-        assertThat(answer(learner, "backend-003", "fix", "order", List.of("charge", "claim", "stop", "result"))
-                .json().get("correct").asBoolean()).isFalse();
-        answer(learner, "backend-003", "fix", "order", List.of("claim", "stop", "charge", "result"));
-        assertThat(answer(learner, "backend-003", "transfer", "choiceId", "c").json().get("xpEarned").asInt())
-                .isEqualTo(100);
-
-        pass(learner, "resource-oriented-design", Map.of("q1", 1, "q2", 0, "q3", 2, "q4", 0));
-        assertThat(learner.get("/api/me/progress").json().get("skills")).hasSize(3);
+        assertThat(learner.get("/api/me/progress").json().get("skills")).hasSameSizeAs(catalog.scenarios());
     }
 
     @Test
@@ -93,8 +98,19 @@ class AcceptanceTest extends IntegrationTest {
         return learner.post("/api/scenarios/" + scenario + "/answers", Map.of("stepId", stepId, field, value));
     }
 
-    private static void pass(ApiClient learner, String lesson, Map<String, Integer> answers) {
-        assertThat(learner.post("/api/lessons/" + lesson + "/quiz", Map.of("answers", answers))
-                .json().get("passed").asBoolean()).as(lesson).isTrue();
+    private static Response answerCorrectly(ApiClient learner, String scenario, String stepId, Step step) {
+        return switch (step) {
+            case ChoiceStep choice -> answer(learner, scenario, stepId, "choiceId", choice.choices().stream()
+                    .filter(ChoiceStep.Choice::correct).findFirst().orElseThrow().id());
+            case SpotBugStep spotBug -> answer(learner, scenario, stepId, "line", spotBug.correctLine());
+            case OrderStepsStep order -> answer(learner, scenario, stepId, "order", order.correctOrder());
+        };
+    }
+
+    private void passQuickCheck(ApiClient learner, String lessonId) {
+        Map<String, Integer> answers = catalog.lesson(lessonId).quickCheck().stream()
+                .collect(Collectors.toMap(QuizQuestion::id, QuizQuestion::answer));
+        assertThat(learner.post("/api/lessons/" + lessonId + "/quiz", Map.of("answers", answers))
+                .json().get("passed").asBoolean()).as(lessonId).isTrue();
     }
 }

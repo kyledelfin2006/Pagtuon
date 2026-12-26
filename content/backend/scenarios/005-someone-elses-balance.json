@@ -1,0 +1,109 @@
+{
+  "id": "backend-005",
+  "track": "backend",
+  "title": "Someone else's balance",
+  "skill": "Can keep personal answers out of shared caches",
+  "difficulty": "intermediate",
+  "lessonId": "statelessness",
+  "lessonAfterStep": "stop",
+  "xp": 100,
+  "messages": [
+    { "from": "Aling Nena", "role": "Customer", "text": "The app says my balance is 8,200 pesos. I wish! That isn't my money." },
+    { "from": "Ate Liza", "role": "Customer Support", "text": "Three customers in ten minutes see a balance that isn't theirs." },
+    { "from": "Sir Ramon", "role": "CEO", "text": "Were we hacked?" },
+    { "from": "Ma'am Reyes", "role": "Product Manager", "text": "This morning we put a CDN in front of the API to make it faster. It has been great until now." },
+    { "from": "Kuya Migs", "role": "Senior Developer", "text": "A CDN keeps copies of our answers and hands them out itself. In its log, MISS means it asked our server. HIT means it used a copy." }
+  ],
+  "evidence": [
+    { "type": "log", "content": "CDN log\n09:40:02  GET /balance  session a1 (Mang Tomas)  MISS  200  8,200 pesos\n09:40:05  GET /balance  session c7 (Aling Nena)  HIT   200  8,200 pesos\n09:41:30  GET /balance  session c7 (Aling Nena)  MISS  200  320 pesos" },
+    { "type": "ticket", "content": "Security check, 09:55\nNo unusual logins today. No passwords were changed.\nThe CDN finds a copy by its address only. It keeps an answer if the answer's Cache-Control header allows it." }
+  ],
+  "start": "diagnose",
+  "steps": {
+    "diagnose": {
+      "type": "choice",
+      "question": "Why did Aling Nena see 8,200 pesos?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Look at 09:40:05. Who answered that request?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "The CDN gave her Mang Tomas's answer", "correct": true, "feedback": "Right. Both asked for /balance, and the CDN compares only the address." },
+        { "id": "b", "text": "Someone broke into the accounts", "correct": false, "feedback": "The security check found nothing unusual, and the log explains it without a break-in." },
+        { "id": "c", "text": "Our server mixed up the sessions of two customers", "correct": false, "feedback": "At 09:40:05 our server wasn't asked at all. HIT means that the CDN answered." }
+      ],
+      "next": "stop"
+    },
+    "stop": {
+      "type": "choice",
+      "question": "Customers can see each other's balances right now. What do we do first?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Two things must happen: no new copies, and no old ones." }
+      ],
+      "choices": [
+        { "id": "a", "text": "Turn off caching for the API, then delete the copies", "correct": true, "feedback": "Right. First stop new copies, then remove the old ones. The app is slower for a while, but private again." },
+        { "id": "b", "text": "Delete the copies in the CDN", "correct": false, "feedback": "The next customer's answer would be kept seconds later, and it would start again." },
+        { "id": "c", "text": "Write the proper fix, test it well and release it tomorrow", "correct": false, "feedback": "Until then, more customers see other people's money. Stop the harm first." }
+      ],
+      "next": "spot"
+    },
+    "spot": {
+      "type": "spot_bug",
+      "question": "Which line tells the CDN that it may keep this answer for everyone?",
+      "lines": [
+        "@GetMapping(\"/balance\")",
+        "ResponseEntity<Balance> balance(Customer customer) {",
+        "  Balance balance = accounts.balanceOf(customer);",
+        "  return ResponseEntity.ok()",
+        "      .header(\"Cache-Control\", \"public, max-age=60\")",
+        "      .body(balance);",
+        "}"
+      ],
+      "correctLine": 5,
+      "feedback": {
+        "correct": "Yes. 'public' allows shared copies, and max-age=60 keeps them for a minute.",
+        "incorrect": "This line is about the right customer. Look for what we tell others about the answer."
+      },
+      "hints": [
+        { "from": "Kuya Migs", "text": "The security check says what the CDN looks at before it keeps an answer." }
+      ],
+      "next": "fix"
+    },
+    "fix": {
+      "type": "choice",
+      "question": "What should the balance answer say instead?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "For how many customers is this answer meant?" },
+        { "from": "Kuya Migs", "text": "How long may a copy of it exist?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Cache-Control: private, no-store", "correct": true, "feedback": "Nobody may keep a copy, so every customer gets an answer made for them." },
+        { "id": "b", "text": "Cache-Control: public, max-age=5", "correct": false, "feedback": "Five seconds is enough. Aling Nena asked three seconds after Mang Tomas." },
+        { "id": "c", "text": "No Cache-Control header, so that nothing is kept", "correct": false, "feedback": "Then the CDN decides by its own rules. For personal data, say it yourself." }
+      ],
+      "next": "scope"
+    },
+    "scope": {
+      "type": "choice",
+      "question": "How do we find out which customers were affected?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Which word in the log marks an answer that wasn't made for the person who asked?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Wait for customers to report it", "correct": false, "feedback": "Most of them won't notice, or won't tell us." },
+        { "id": "b", "text": "Look for failed logins since this morning", "correct": false, "feedback": "Nobody needed to log in as someone else. The wrong answers went to normal sessions." },
+        { "id": "c", "text": "Look in the CDN log for HITs on personal addresses", "correct": true, "feedback": "Right. A HIT there may be another customer's answer. Check /payments and /profile too." }
+      ],
+      "next": "transfer"
+    },
+    "transfer": {
+      "type": "choice",
+      "question": "We still want the CDN to make the app faster. Which answer can it safely keep for everyone?",
+      "choices": [
+        { "id": "a", "text": "GET /payments, the customer's own payments", "correct": false, "feedback": "The address is the same for everyone, but the answer isn't." },
+        { "id": "b", "text": "GET /exchange-rates, today's rates", "correct": true, "feedback": "Correct. Everyone gets the same rates, so one copy can serve all." },
+        { "id": "c", "text": "GET /profile, the customer's name and phone number", "correct": false, "feedback": "This is personal. It is the same bug with other data." }
+      ],
+      "next": null
+    }
+  }
+}

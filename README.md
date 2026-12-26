@@ -121,7 +121,9 @@ Registration is limited to 5 per hour for each address, so repeated browser test
 Lessons and scenarios are files in `content/backend`. They are checked when the API starts and in CI, and a mistake is
 reported with its file name.
 
-- Scenario files start with a number, such as `002-`, which sets the order they unlock in.
+- Scenario files start with a number, such as `002-`, which sets the order they unlock in. Keep easy ones first.
+- Every scenario needs a `difficulty`: `beginner`, `intermediate` or `advanced`. [The scenario guide](docs/scenarios.md)
+  shows how to choose one.
 - A message is part of the group chat unless it has `"channel": "direct"`.
 - A lesson is a JSON file plus a Markdown file with the same name. `order` sets its place in the module.
 - Every quick check question needs an `explanation`. Learners see it after they pass.

@@ -1,6 +1,6 @@
 # REST APIs module: roadmap and plan
 
-Status: **lessons 1 to 4 and scenarios 002 and 003 are built** (2026-12-26). The sources are in
+Status: **lessons 1 to 4 and seven scenarios are built** (2026-12-26). The sources are in
 [rest-apis-sources.md](rest-apis-sources.md).
 
 ## 1. Where the module stood before
@@ -114,23 +114,16 @@ survives retries; prevent lost updates.
 
 ### Scenarios
 
-Two new scenarios join scenario 001, which makes three for four lessons. Each follows the same shape: find the problem,
-take the lesson, spot the bug, choose the fix, then apply the idea to a new case.
-
-| File | Story | Lesson | Skill |
-|---|---|---|---|
-| `001-something-went-wrong` (existed before) | A low balance is reported as a server error | HTTP status codes | Can return useful API errors |
-| `002-logged-out-again` | Customers are logged out at random after a second server is added | Statelessness | Can keep an API working across several servers |
-| `003-charged-twice` | A payment times out, the app retries, and the customer pays twice | Idempotency | Can make payments safe to retry |
-
-Resource-oriented design has no scenario yet. It is mostly about design choices, which the lesson's exercises cover.
+Seven scenarios use these lessons, and each lesson has at least one. Their order, difficulty and sources are in
+[scenarios.md](../scenarios.md).
 
 ## 4. Changes to the code
 
 | Files | Change |
 |---|---|
 | `content/backend/lessons/` | Three new JSON and Markdown pairs; `http-status-codes` rewritten and moved to order 2 |
-| `content/backend/scenarios/` | Two new scenarios, `002` and `003`, which unlock in that order |
+| `content/backend/scenarios/` | Six new scenarios, `002` to `007`. Scenario 001 has two more steps |
+| `Scenario.java`, `Difficulty.java`, `ContentValidator.java`, `TrackController.java`, `HomePage.tsx` | A required difficulty for each scenario, shown in the list |
 | `frontend/package.json`, `Markdown.tsx`, `styles.css` | Add `remark-gfm` for tables, with styles that work on phones. The sanitizer stays |
 | `QuizQuestion.java`, `ContentValidator.java` | A required `explanation` for each question |
 | `QuizResult.java`, `LessonService.java`, `types.ts`, `QuickCheck.tsx` | Show explanations **only after passing**. A failed attempt still says only which answers are wrong |
@@ -150,6 +143,10 @@ No database change is needed. Lesson ids stay the same, so learners who passed `
 | Open every lesson with "The essentials" | Scenarios require a lesson halfway through the story, and a full lesson is long to meet there. The quick check still has to be passed |
 | Test only "The essentials" in the quick check; put harder questions in the exercises | Otherwise a beginner is stuck in the scenario until they finish the whole lesson |
 | Add two scenarios, for statelessness and idempotency | Asked for after approval. Both are failures that people notice, which suits a workplace story |
+| Add four more scenarios and a difficulty label | Asked for later. Now every lesson has a scenario, and lessons 2 to 4 have two |
+| Order scenarios from easy to hard | A beginner meets single causes first and combined causes last |
+| Keep the ids of scenarios that moved | Progress is saved under the id |
+| Keep XP at 100 for every difficulty | The label informs. It doesn't change the rules for levels |
 | Put exercises, with their explained answers after them, in the Markdown | They are practice and do not count towards passing, so nothing needs hiding |
 | Do not lock lessons in order | Prerequisites are advice. Scenario 001 already opens lesson 2 directly |
 | Cite inline with links to the exact section | Readers can check a claim in one click |
@@ -187,7 +184,7 @@ All of these passed on 2026-12-26.
 
 1. **Content:** `RealContentTest` passes, and it checks the module's four lessons and their order.
 2. **Code:** all backend and frontend tests and the production build pass.
-3. **Browser:** each lesson opens on desktop and phone, tables included, with accessibility checks. All three
+3. **Browser:** each lesson opens on desktop and phone, tables included, with accessibility checks. All seven
    scenarios can be finished, the first one by keyboard.
 4. **Links:** a script requests every link and checks that each `#section` exists on its page.
 5. **Examples:** a script parses every JSON body and checks each status code and method against the IANA registries. Header
@@ -199,7 +196,7 @@ All of these passed on 2026-12-26.
 1. Tables and explanations in the app, with tests
 2. For each lesson in order: research, source log, writing, claim check
 3. Exercises and quick checks, then a consistency pass across all four
-4. Scenarios 002 and 003, using only what their lessons teach
+4. The scenarios, using only what their lessons teach
 5. Full verification, then the documentation and changelog
 
 ## 9. Changelog
@@ -214,3 +211,7 @@ All of these passed on 2026-12-26.
 | 2026-12-26 | Claim check: two wordings in lessons 2 and 3 made less absolute, and a wrong statement about Pagtuon's own sessions corrected |
 | 2026-12-26 | Accessibility check: empty table headings filled in |
 | 2026-12-26 | Fixed: after logging in, a new visitor could be sent back to the log in page. It happened when two requests were refused one after the other |
+| 2026-12-26 | Difficulty label added to scenarios |
+| 2026-12-26 | Scenarios about logins and double charges deepened and renumbered 003 and 004; scenario 001 deepened |
+| 2026-12-26 | Four scenarios added: vanishing payees, someone else's balance, missing QR codes, and one balance spent twice |
+| 2026-12-26 | Lesson 2 explains `404` against "could not check"; lesson 4 explains simultaneous requests |

@@ -1,0 +1,95 @@
+{
+  "id": "backend-004",
+  "track": "backend",
+  "title": "The vanishing payees",
+  "skill": "Can design URLs that are safe to open",
+  "difficulty": "beginner",
+  "lessonId": "resource-oriented-design",
+  "lessonAfterStep": "diagnose",
+  "xp": 100,
+  "messages": [
+    { "from": "Aling Nena", "role": "Customer", "text": "My landlord and my daughter's school are gone from my saved payees! I didn't touch anything." },
+    { "from": "Ate Liza", "role": "Customer Support", "text": "She's the ninth customer this morning. They all say they never pressed Remove." },
+    { "from": "Ma'am Reyes", "role": "Product Manager", "text": "We sent a chat message this morning: 'Do you still pay this person? If not, tap here to remove them.' The link works without logging in, to make it easy." },
+    { "from": "Sir Ramon", "role": "CEO", "text": "Nine people don't remove their landlord by accident." },
+    { "from": "Kuya Migs", "role": "Senior Developer", "text": "The log shows which program sent each request. Check who opened those links, and when." }
+  ],
+  "evidence": [
+    { "type": "log", "content": "08:00:01  message sent to Aling Nena, with the link /payees/42/delete\n08:00:02  GET /payees/42/delete  200  agent: ChatPreviewBot\n08:00:05  message sent to Mang Tomas, with the link /payees/57/delete\n08:00:06  GET /payees/57/delete  200  agent: ChatPreviewBot" },
+    { "type": "ticket", "content": "Ticket 131, Customer Support\nAling Nena opened the chat message at 09:30. The payee was already gone." }
+  ],
+  "start": "diagnose",
+  "steps": {
+    "diagnose": {
+      "type": "choice",
+      "question": "Who removed the payees?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Look at the time and the agent in the second line of the log." }
+      ],
+      "choices": [
+        { "id": "a", "text": "The chat app, to show a preview", "correct": true, "feedback": "Right. Chat apps open links to show a title and picture. Opening this one was enough to remove a payee." },
+        { "id": "b", "text": "The customers, by accident", "correct": false, "feedback": "The payee was gone one second after the message was sent. Aling Nena opened it at 09:30." },
+        { "id": "c", "text": "Someone else who knows their passwords", "correct": false, "feedback": "The links work without a login, and the log names the program that opened them." }
+      ],
+      "next": "spot"
+    },
+    "spot": {
+      "type": "spot_bug",
+      "question": "Which line lets a program remove a payee just by opening a link?",
+      "lines": [
+        "@GetMapping(\"/payees/{id}/delete\")",
+        "String remove(@PathVariable long id, @RequestParam String token) {",
+        "  links.check(id, token);",
+        "  payees.deleteById(id);",
+        "  return \"Payee removed\";",
+        "}"
+      ],
+      "correctLine": 1,
+      "feedback": {
+        "correct": "Yes. Opening a link sends a GET, and GET is meant for reading. This one deletes.",
+        "incorrect": "This line does its job. Look for what decides which kind of request may run this code."
+      },
+      "hints": [
+        { "from": "Kuya Migs", "text": "Which HTTP method does a browser or a bot use to open a link?" }
+      ],
+      "next": "fix"
+    },
+    "fix": {
+      "type": "choice",
+      "question": "How should our app ask the API to remove payee 42?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "What is the thing here, and what is the action?" },
+        { "from": "Kuya Migs", "text": "The URL names the thing. The method says what to do." }
+      ],
+      "choices": [
+        { "id": "a", "text": "DELETE /payees/42", "correct": true, "feedback": "The URL names the payee, and the method says what to do with it. Opening a link never sends DELETE." },
+        { "id": "b", "text": "GET /payees/42/delete?sure=yes", "correct": false, "feedback": "A bot can open this link too. It is still a GET that changes something." },
+        { "id": "c", "text": "POST /doRemovePayee?id=42", "correct": false, "feedback": "Opening a link wouldn't run it, but the URL names an action. Every new action would need its own name to learn." }
+      ],
+      "next": "message"
+    },
+    "message": {
+      "type": "choice",
+      "question": "A link in a chat message is always opened with GET. Where should our link go?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Opening the link must be harmless, whoever opens it." }
+      ],
+      "choices": [
+        { "id": "a", "text": "To a page that shows the payee and has a Remove button", "correct": true, "feedback": "Opening the page changes nothing. Only a person who presses the button removes the payee." },
+        { "id": "b", "text": "To the same address, with a pop-up that asks 'Are you sure?'", "correct": false, "feedback": "The server deletes as soon as the link is opened. A bot never sees the pop-up." },
+        { "id": "c", "text": "To the same address, but blocked for ChatPreviewBot", "correct": false, "feedback": "The next chat app has a bot with another name." }
+      ],
+      "next": "transfer"
+    },
+    "transfer": {
+      "type": "choice",
+      "question": "Finance wants an email with an 'Approve this refund' link. What do you build?",
+      "choices": [
+        { "id": "a", "text": "The link approves the refund, because only Finance gets the email", "correct": false, "feedback": "Some email systems open links to check them for viruses. That would approve the refund." },
+        { "id": "b", "text": "The link opens the refund, and an Approve button sends a POST", "correct": true, "feedback": "Correct. Reading is safe, and approving takes a decision by a person." },
+        { "id": "c", "text": "The link approves the refund, but works only once", "correct": false, "feedback": "If an email scanner opens it first, the refund is approved without anyone from Finance." }
+      ],
+      "next": null
+    }
+  }
+}

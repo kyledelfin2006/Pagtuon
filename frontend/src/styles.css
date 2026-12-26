@@ -1129,6 +1129,11 @@ button.link:hover:not(:disabled) {
   color: var(--on-dark);
 }
 
+/* Tickets can have several lines. */
+.evidence p {
+  white-space: pre-line;
+}
+
 .evidence pre {
   font-family: var(--code);
   font-size: 0.9375rem;

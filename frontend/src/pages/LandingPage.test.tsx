@@ -40,11 +40,13 @@ test('someone who is still logged in goes straight to the scenarios', async () =
 test('the text is the same as in the content file', () => {
   const file = JSON.parse(readFileSync('../content/backend/scenarios/001-something-went-wrong.json', 'utf8'))
 
-  expect(landingScenario).toEqual({
+  const { log, ...rest } = landingScenario
+
+  expect(file.evidence[0].content.replace(/ +/g, ' ')).toContain(log)
+  expect(rest).toEqual({
     title: file.title,
     skill: file.skill,
     messages: file.messages,
-    log: file.evidence[0].content,
     question: file.steps[file.start].question,
     choices: file.steps[file.start].choices,
   })

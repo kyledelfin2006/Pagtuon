@@ -180,6 +180,8 @@ A detail for the curious: the text of RFC 9110 forgot to forbid the change for `
 
 `404` doesn't say whether the resource will come back. [`410`][c410] says that it's gone, probably for good. You never have to use `410`, but it helps clients to stop asking.
 
+Send `404` only when you know that the thing isn't there. If you couldn't check, for example because the storage didn't answer, that is a 5xx. The difference lasts longer than the failure, because caches [may keep a `404`][c404] unless you tell them not to.
+
 ### 409, 412 or 428?
 
 All three can protect against two people changing the same thing:

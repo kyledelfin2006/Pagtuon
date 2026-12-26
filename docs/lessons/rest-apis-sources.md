@@ -94,6 +94,7 @@ status of each draft with the IETF Datatracker, on the same day.
 | [Adyen, API idempotency](https://docs.adyen.com/development-resources/api-idempotency/) | Convention | Keys last 7 to 14 days |
 | [PayPal, Idempotency](https://developer.paypal.com/api/rest/reference/idempotency/) | Convention | Repeats return the latest status |
 | [PostgreSQL, INSERT](https://www.postgresql.org/docs/current/sql-insert.html) | Convention (product documentation) | `ON CONFLICT DO NOTHING RETURNING`. The lesson's SQL was also run on PostgreSQL 18 |
+| [PostgreSQL, Transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html) | Convention (product documentation) | A waiting `UPDATE` checks its condition again. Also run on PostgreSQL 18 |
 | [Leach, Implementing Stripe-like idempotency keys](https://brandur.org/idempotency-keys) | Convention (personal article, 2017) | Working in stages when another company is called |
 
 ## Recheck these first
