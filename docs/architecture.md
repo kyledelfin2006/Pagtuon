@@ -51,9 +51,22 @@ scenario ──> progress ──> content
 | `scenario` | Playing a scenario: grading, hints, track list | `attempts`, `hint_usage` |
 | `common` | Errors, request size limit, security event log (an addition to the spec's tree) | none |
 
-Controllers in `scenario` and `progress` also use `account.CurrentUser` to learn who is calling. No arrow points backwards, so each package can be read after the ones it depends on.
+Controllers in `scenario` and `progress` also use `account.security.CurrentUser` to learn who is calling. No arrow points backwards, so each package can be read after the ones it depends on.
 
-The code uses plain controller → service → repository layers, not hexagonal ports and adapters. The spec's tree has four flat packages, and ports with a single implementation would add files without benefit.
+Inside each feature, classes are grouped by layer:
+
+| Sub-package | Holds | In |
+|---|---|---|
+| `controller` | HTTP endpoints | `account`, `progress`, `scenario` |
+| `service` | Use cases and their rules; in `content`, the loader, validator and catalog | all features |
+| `repository` | Spring Data interfaces | `account`, `progress`, `scenario` |
+| `domain` | Entities, content records and pure rules such as `XpRules` | all features |
+| `dto` | Request and response records | `account`, `progress`, `scenario`, `common` |
+| Others | `account.security`, `scenario.mapper`, `content.config`, `content.exception`, `common.exception`, `common.web`, `common.logging` | as named |
+
+Java treats each sub-package as separate, so a class used from another layer has to be `public`. The dependency arrows above are a convention that the compiler does not enforce.
+
+The code uses plain controller → service → repository layers, not hexagonal ports and adapters, because ports with a single implementation would add files without benefit.
 
 ---
 
