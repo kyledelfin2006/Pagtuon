@@ -12,6 +12,7 @@ public interface QuizPassRepository extends Repository<QuizPass, QuizPass.Key> {
 
     List<QuizPass> findByUserId(long userId);
 
+    /** Records a passed quick check. Does nothing if the user already passed it. */
     @Modifying
     @Query(nativeQuery = true, value = """
             INSERT INTO quiz_passes (user_id, lesson_id) VALUES (:userId, :lessonId)

@@ -10,6 +10,7 @@ public interface SkillEarnedRepository extends Repository<SkillEarned, SkillEarn
 
     List<SkillEarned> findByUserIdOrderByEarnedAt(long userId);
 
+    /** Records an earned skill. Does nothing if the user already has it, keeping the first date. */
     @Modifying
     @Query(nativeQuery = true, value = """
             INSERT INTO skills_earned (user_id, skill, scenario_id) VALUES (:userId, :skill, :scenarioId)

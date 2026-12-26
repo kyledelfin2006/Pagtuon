@@ -18,8 +18,10 @@ import java.util.List;
 })
 public sealed interface Step permits ChoiceStep, SpotBugStep, OrderStepsStep {
 
+    /** What the user is asked. */
     String question();
 
+    /** Revealed one at a time, in this order. */
     List<Hint> hints();
 
     /** The id of the next step, or null when this is the last one. */

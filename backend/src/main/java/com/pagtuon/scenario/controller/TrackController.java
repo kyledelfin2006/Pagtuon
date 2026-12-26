@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** The list of scenarios in a track. */
 @RestController
 class TrackController {
 
@@ -21,6 +22,7 @@ class TrackController {
         this.progress = progress;
     }
 
+    /** {@code GET /api/tracks/backend}: every scenario in unlock order, marked locked, open or done. */
     @GetMapping("/api/tracks/backend")
     TrackView backend(@AuthenticationPrincipal CurrentUser user) {
         Set<String> completed = progress.completedScenarioIds(user.id());

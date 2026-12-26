@@ -14,14 +14,17 @@ public class ApiException extends RuntimeException {
         this.code = code;
     }
 
+    /** 400: the request cannot be used as it is. */
     public static ApiException badRequest(String code, String message) {
         return new ApiException(HttpStatus.BAD_REQUEST, code, message);
     }
 
+    /** 404: the thing asked for does not exist. */
     public static ApiException notFound(String code, String message) {
         return new ApiException(HttpStatus.NOT_FOUND, code, message);
     }
 
+    /** 409: the request clashes with the current state. */
     public static ApiException conflict(String code, String message) {
         return new ApiException(HttpStatus.CONFLICT, code, message);
     }

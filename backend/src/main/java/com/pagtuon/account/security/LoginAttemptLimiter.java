@@ -15,6 +15,7 @@ public class LoginAttemptLimiter {
         this.failures = new AttemptCounter(limits.failedLogins());
     }
 
+    /** @throws ApiException 429 when this account has had too many failed log ins */
     public void requireAllowed(String email) {
         if (failures.isExhausted(AccountService.normalise(email))) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED",
@@ -22,10 +23,12 @@ public class LoginAttemptLimiter {
         }
     }
 
+    /** Counts a failed log in against the account, whether or not it exists. */
     public void recordFailure(String email) {
         failures.tryAcquire(AccountService.normalise(email));
     }
 
+    /** Clears the failures after a successful log in. */
     public void reset(String email) {
         failures.reset(AccountService.normalise(email));
     }

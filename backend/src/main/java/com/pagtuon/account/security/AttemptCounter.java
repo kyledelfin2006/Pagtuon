@@ -24,11 +24,13 @@ class AttemptCounter {
         return counts.get(key, k -> new AtomicInteger()).incrementAndGet() <= max;
     }
 
+    /** Whether the key has used up its limit. Unlike {@link #tryAcquire}, this does not count. */
     boolean isExhausted(String key) {
         AtomicInteger count = counts.getIfPresent(key);
         return count != null && count.get() >= max;
     }
 
+    /** Forgets the key's count. */
     void reset(String key) {
         counts.invalidate(key);
     }

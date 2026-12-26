@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Registering, logging in and logging out, using a session cookie. */
 @RestController
 @RequestMapping("/api/auth")
 class AuthController {
@@ -66,16 +67,26 @@ class AuthController {
         return new CsrfView(token.getHeaderName(), token.getToken());
     }
 
+    /** Creates an account. It does not log the user in; the web app does that next. */
     @PostMapping("/register")
     UserView register(@Valid @RequestBody RegisterRequest request) {
         return accounts.register(request);
     }
 
+    /**
+     * Checks the password and starts a session.
+     *
+     * @return the signed-in user
+     * @throws ApiException 401 for a wrong email or password, 429 after too many failures for the account
+     */
     @PostMapping("/login")
     UserView login(
             @Valid @RequestBody LoginRequest login, HttpServletRequest request, HttpServletResponse response) {
+        // Refuse a blocked account before the password is even checked.
         attempts.requireAllowed(login.email());
+        // Throws for a wrong email or password, and counts the failure.
         Authentication authentication = authenticate(login, request);
+        // A successful log in clears the account's failures.
         attempts.reset(login.email());
 
         // A new session id, so an id planted in the browser before log in is worthless. Also a new CSRF token.
@@ -83,28 +94,38 @@ class AuthController {
 
         // Spring Security only saves the user in the session by itself for its built-in login forms.
         SecurityContext context = SecurityContextHolder.createEmptyContext();
+        // Put the user in a fresh security context for this request.
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
+        // Save it in the session, so later requests are signed in.
         contextRepository.saveContext(context, request, response);
+        // Signed-in sessions last longer while idle than anonymous ones.
         request.getSession().setMaxInactiveInterval((int) SESSION_TIMEOUT.toSeconds());
 
+        // Log the event by user id, never by email.
         CurrentUser user = (CurrentUser) authentication.getPrincipal();
         events.loggedIn(user.id(), request);
         return user.toView();
     }
 
+    /** Ends the session and removes its cookie. */
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logout(Authentication authentication, HttpServletRequest request, HttpServletResponse response) {
+        // Invalidates the session and clears the security context.
         new SecurityContextLogoutHandler().logout(request, response, authentication);
+        // Tells the browser to drop the session cookie.
         new CookieClearingLogoutHandler("JSESSIONID").logout(request, response, authentication);
     }
 
+    /** Checks the credentials, recording and logging a failure. */
     private Authentication authenticate(LoginRequest login, HttpServletRequest request) {
         try {
+            // Loads the user and compares the password with the stored hash.
             return authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(login.email(), login.password()));
         } catch (AuthenticationException e) {
+            // Count it against the account and log it.
             attempts.recordFailure(login.email());
             events.loginFailed(request);
             // The same answer for an unknown email and a wrong password.

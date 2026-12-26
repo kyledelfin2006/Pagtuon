@@ -3,6 +3,18 @@ package com.pagtuon.content.domain;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A story played one step at a time, as written in its content file.
+ *
+ * @param skill           earned by completing the scenario
+ * @param lessonId        the lesson that interrupts it
+ * @param lessonAfterStep the step after which that lesson is due
+ * @param xp              what completing it is worth before hint costs
+ * @param messages        the opening chat
+ * @param evidence        logs, tickets and code to look at
+ * @param start           the id of the first step
+ * @param steps           all steps by id, linked by their {@code next}
+ */
 public record Scenario(
         String id,
         String track,

@@ -28,6 +28,12 @@ public class AccountService implements UserDetailsService {
         this.passwords = passwords;
     }
 
+    /**
+     * Creates an account with the USER role.
+     *
+     * @return the new user
+     * @throws ApiException 400 if the password is too long in bytes, 409 if the email is taken
+     */
     @Transactional
     public UserView register(RegisterRequest request) {
         if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
@@ -42,6 +48,11 @@ public class AccountService implements UserDetailsService {
         return loadUserByUsername(email).toView();
     }
 
+    /**
+     * Used by Spring Security during log in.
+     *
+     * @throws UsernameNotFoundException if no account has this email
+     */
     @Override
     @Transactional(readOnly = true)
     public CurrentUser loadUserByUsername(String email) {
@@ -50,6 +61,7 @@ public class AccountService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
     }
 
+    /** The form in which emails are stored and compared: trimmed and lower case. */
     public static String normalise(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }

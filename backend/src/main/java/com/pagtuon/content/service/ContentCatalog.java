@@ -30,10 +30,12 @@ public class ContentCatalog {
         return List.copyOf(lessons.values());
     }
 
+    /** @throws ApiException 404 if there is no lesson with this id */
     public Lesson lesson(String id) {
         return found(lessons.get(id), "LESSON_NOT_FOUND", "This lesson does not exist.");
     }
 
+    /** The text of a lesson. */
     public String markdown(Lesson lesson) {
         return markdownByLesson.get(lesson.id());
     }
@@ -43,6 +45,7 @@ public class ContentCatalog {
         return List.copyOf(scenarios.values());
     }
 
+    /** @throws ApiException 404 if there is no scenario with this id */
     public Scenario scenario(String id) {
         return found(scenarios.get(id), "SCENARIO_NOT_FOUND", "This scenario does not exist.");
     }

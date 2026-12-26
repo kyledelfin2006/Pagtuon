@@ -7,6 +7,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** The signed-in user's own progress. */
 @RestController
 class ProgressController {
 
@@ -16,6 +17,7 @@ class ProgressController {
         this.progress = progress;
     }
 
+    /** {@code GET /api/me/progress}: XP, level, completed scenarios and skills. */
     @GetMapping("/api/me/progress")
     ProgressView mine(@AuthenticationPrincipal CurrentUser user) {
         return progress.summary(user.id());

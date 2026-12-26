@@ -30,6 +30,7 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
+/** Who may call what, how sessions and CSRF tokens work, and how passwords are checked. */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
 
@@ -38,6 +39,7 @@ class SecurityConfig {
 
     private static final int BCRYPT_COST = 12;
 
+    /** The rules every request passes through. Anything not listed needs a signed-in user. */
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -47,19 +49,30 @@ class SecurityConfig {
             ApiErrorWriter errors,
             SecurityEventLogger events) {
         return http
+                // Access rules, checked from top to bottom. The first match wins.
                 .authorizeHttpRequests(requests -> requests
+                        // Let error responses through, or a failure would turn into a 401.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        // Open to everyone: the CSRF token and the health check.
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/actuator/health").permitAll()
+                        // Open to everyone: logging in and registering.
                         .requestMatchers(HttpMethod.POST, LOGIN, REGISTER).permitAll()
+                        // Reserved for admins.
                         .requestMatchers("/api/admin/**").hasRole(Role.ADMIN.name())
+                        // Everything else is denied to visitors.
                         .anyRequest().authenticated())
+                // Every state-changing request must carry the token kept in the session.
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
+                // Where the signed-in user is kept between requests.
                 .securityContext(context -> context.securityContextRepository(contextRepository))
+                // Rate limit first, so that requests without a valid token are counted too.
                 .addFilterBefore(new RateLimitFilter(limits, errors, events), CsrfFilter.class)
+                // Turn off the built-in log in and log out handling; AuthController does it for a JSON API.
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
+                // Security headers on every response.
                 .headers(headers -> headers
                         // The API returns only JSON, so a browser should never load anything because of it.
                         .contentSecurityPolicy(csp -> csp
@@ -67,9 +80,12 @@ class SecurityConfig {
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
                         .permissionsPolicyHeader(permissions -> permissions
                                 .policy("camera=(), microphone=(), geolocation=()")))
+                // Answer with the API's JSON errors instead of redirects and HTML.
                 .exceptionHandling(exceptions -> exceptions
+                        // Not signed in: 401.
                         .authenticationEntryPoint((request, response, e) -> errors.write(response,
                                 HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Please log in."))
+                        // Signed in or not, but not allowed: 403, with a clearer message for a stale CSRF token.
                         .accessDeniedHandler((request, response, e) -> {
                             events.accessDenied(request);
                             if (e instanceof CsrfException) {
@@ -83,6 +99,7 @@ class SecurityConfig {
                 .build();
     }
 
+    /** BCrypt, slow on purpose. */
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(BCRYPT_COST);
@@ -96,18 +113,22 @@ class SecurityConfig {
         return new ProviderManager(provider);
     }
 
+    /** Keeps the CSRF token in the session. */
     @Bean
     CsrfTokenRepository csrfTokenRepository() {
         return new HttpSessionCsrfTokenRepository();
     }
 
+    /** Keeps the signed-in user in the session. */
     @Bean
     SecurityContextRepository securityContextRepository() {
         return new HttpSessionSecurityContextRepository();
     }
 
+    /** What happens to the session when someone logs in. */
     @Bean
     SessionAuthenticationStrategy sessionAuthenticationStrategy(CsrfTokenRepository csrfTokens) {
+        // A new session id against session fixation, then a new CSRF token.
         return new CompositeSessionAuthenticationStrategy(List.of(
                 new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrfTokens)));
     }

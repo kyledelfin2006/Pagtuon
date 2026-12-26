@@ -15,18 +15,22 @@ public class SecurityEventLogger {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityEventLogger.class);
 
+    /** A successful log in. */
     public void loggedIn(long userId, HttpServletRequest request) {
         event(log.atInfo(), "login_succeeded", request).addKeyValue("userId", userId).log("Login succeeded");
     }
 
+    /** A wrong email or password. The email is not recorded. */
     public void loginFailed(HttpServletRequest request) {
         event(log.atWarn(), "login_failed", request).log("Login failed");
     }
 
+    /** A request refused by a rate limit. */
     public void rateLimited(HttpServletRequest request) {
         event(log.atWarn(), "rate_limited", request).log("Rate limit reached");
     }
 
+    /** A request refused by the security rules. */
     public void accessDenied(HttpServletRequest request) {
         event(log.atWarn(), "access_denied", request).log("Access denied");
     }

@@ -37,8 +37,10 @@ class ContentValidator {
 
     /** Both maps are keyed by file name. Returns every problem found, or an empty list. */
     List<String> validate(Path lessonFolder, Map<String, Lesson> lessons, Map<String, Scenario> scenarios) {
+        // Used to spot duplicates across files.
         Set<String> lessonIds = new HashSet<>();
         Set<String> positions = new HashSet<>();
+        // Check each lesson on its own, then that its id and position are not taken.
         lessons.forEach((file, lesson) -> {
             place = file;
             validateLesson(file, lesson, lessonFolder);
@@ -47,18 +49,22 @@ class ContentValidator {
                     "another lesson in this module has order " + lesson.order());
         });
 
+        // Then the scenarios. At least one is needed.
         place = "scenarios";
         check(!scenarios.isEmpty(), "there are no scenario files");
         Set<String> scenarioIds = new HashSet<>();
+        // Each scenario may only point at a lesson that exists.
         scenarios.forEach((file, scenario) -> {
             place = file;
             validateScenario(file, scenario, lessonIds);
             place = file;
+            // Checking the steps changed the label, so it was set back above.
             check(scenarioIds.add(scenario.id()), "the id '" + scenario.id() + "' is already used");
         });
         return problems;
     }
 
+    /** The lesson's fields, its Markdown file and its quick check. */
     private void validateLesson(String file, Lesson lesson, Path lessonFolder) {
         validId("id", lesson.id());
         check(file.equals(lesson.id() + ".json"), "the id '" + lesson.id() + "' does not match the file name");
@@ -87,61 +93,75 @@ class ContentValidator {
         place = file;
     }
 
+    /** One scenario: its fields, messages, evidence, each step and how the steps link. */
     private void validateScenario(String file, Scenario scenario, Set<String> lessonIds) {
+        // The number at the start of the file name decides the unlock order.
         check(file.matches("\\d{3}-.+"), "the file name must start with three digits and a dash, such as 001-");
         validId("id", scenario.id());
         check(ContentLoader.TRACK.equals(scenario.track()), "track must be '" + ContentLoader.TRACK + "'");
         text("title", scenario.title());
         text("skill", scenario.skill());
+        // The limit of the database column.
         check(scenario.skill() == null || scenario.skill().length() <= 200, "skill is longer than 200 characters");
         check(scenario.difficulty() != null, "difficulty is missing");
         check(scenario.xp() != null && scenario.xp() == SCENARIO_XP, "xp must be " + SCENARIO_XP);
+        // The lesson that interrupts the scenario must exist.
         check(scenario.lessonId() != null && lessonIds.contains(scenario.lessonId()),
                 "lessonId '" + scenario.lessonId() + "' does not match a lesson");
 
+        // A scenario opens with at least one message.
         check(!scenario.messages().isEmpty(), "there are no messages");
         for (Message message : scenario.messages()) {
             text("every message's from", message.from());
             text("every message's role", message.role());
             text("every message's text", message.text());
         }
+        // Evidence is optional, but each entry must be complete.
         for (Evidence evidence : scenario.evidence()) {
             check(evidence.type() != null, "every evidence needs a type");
             text("every evidence's content", evidence.content());
         }
 
+        // Check each step, naming it in any problem found.
         scenario.steps().forEach((id, step) -> {
             place = file + ", step " + id;
             validId("the step id", id);
             validateStep(step);
         });
         place = file;
+        // Last, check that the steps form one chain.
         validateOrderOfSteps(scenario);
     }
 
     /** Following next from the start must visit every step once and then stop. */
     private void validateOrderOfSteps(Scenario scenario) {
         Map<String, Step> steps = scenario.steps();
+        // Without a valid start there is no chain to follow.
         if (scenario.start() == null || !steps.containsKey(scenario.start())) {
             problem("start '" + scenario.start() + "' is not a step");
             return;
         }
         Set<String> visited = new HashSet<>();
         String id = scenario.start();
+        // Walk from step to step until a step has no next.
         while (id != null) {
+            // A link to a step that is not there.
             if (!steps.containsKey(id)) {
                 problem("next '" + id + "' is not a step");
                 return;
             }
+            // A step seen before means the scenario would never end.
             if (!visited.add(id)) {
                 problem("the steps loop back to '" + id + "'");
                 return;
             }
             id = steps.get(id).next();
         }
+        // Any step the walk did not reach can never be played.
         steps.keySet().stream().filter(step -> !visited.contains(step)).sorted()
                 .forEach(step -> problem("the step '" + step + "' is never reached"));
 
+        // The lesson goes between two steps, so the one before it needs a successor.
         Step beforeLesson = scenario.lessonAfterStep() == null ? null : steps.get(scenario.lessonAfterStep());
         if (beforeLesson == null) {
             problem("lessonAfterStep '" + scenario.lessonAfterStep() + "' is not a step");
@@ -150,25 +170,32 @@ class ContentValidator {
         }
     }
 
+    /** What every step needs, then the rules of its own type. */
     private void validateStep(Step step) {
         text("question", step.question());
+        // Each hint level has a price, and there are only three prices.
         check(step.hints().size() <= MAX_HINTS, "there are more than " + MAX_HINTS + " hints");
         for (Hint hint : step.hints()) {
             text("every hint's from", hint.from());
             text("every hint's text", hint.text());
         }
+        // Step is sealed, so no type can be forgotten.
         switch (step) {
+            // Choices carry their own feedback.
             case ChoiceStep choice -> validateChoice(choice);
+            // The faulty line must be one of the lines shown.
             case SpotBugStep spotBug -> {
                 check(spotBug.correctLine() != null && spotBug.correctLine() >= 1
                         && spotBug.correctLine() <= spotBug.lines().size(),
                         "correctLine must be one of the lines, starting at 1");
                 validateFeedback(spotBug.feedback());
             }
+            // The correct order must use every item once.
             case OrderStepsStep order -> validateOrder(order);
         }
     }
 
+    /** Unique ids, text and feedback on every choice, and at least one correct. */
     private void validateChoice(ChoiceStep step) {
         Set<String> ids = new HashSet<>();
         for (ChoiceStep.Choice choice : step.choices()) {
@@ -182,6 +209,7 @@ class ContentValidator {
                 "no choice is correct");
     }
 
+    /** At least two items with unique ids, a complete correct order and feedback. */
     private void validateOrder(OrderStepsStep step) {
         Set<String> ids = new HashSet<>();
         for (OrderStepsStep.Item item : step.items()) {
@@ -195,6 +223,7 @@ class ContentValidator {
         validateFeedback(step.feedback());
     }
 
+    /** Feedback for both a right and a wrong answer. */
     private void validateFeedback(StepFeedback feedback) {
         if (feedback == null) {
             problem("feedback is missing");
@@ -204,21 +233,25 @@ class ContentValidator {
         }
     }
 
+    /** Records a problem unless the value is a safe id. */
     private void validId(String name, String value) {
         check(value != null && ID.matcher(value).matches(),
                 name + " must be 1 to 100 letters, digits, dashes or underscores");
     }
 
+    /** Records a problem if the value is missing or blank. */
     private void text(String name, String value) {
         check(value != null && !value.isBlank(), name + " is missing");
     }
 
+    /** Records the message as a problem when the condition is false. */
     private void check(boolean ok, String message) {
         if (!ok) {
             problem(message);
         }
     }
 
+    /** Records a problem, labelled with where it was found. */
     private void problem(String message) {
         problems.add(place + ": " + message);
     }

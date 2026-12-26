@@ -20,10 +20,16 @@ public final class XpRules {
         };
     }
 
+    /**
+     * The XP for completing a scenario: 100 less the cost of its hints, but never below 50.
+     *
+     * @param totalHintCost the cost of all hints used in the scenario
+     */
     public static int scenarioXp(int totalHintCost) {
         return Math.max(MINIMUM_SCENARIO_XP, SCENARIO_XP - totalHintCost);
     }
 
+    /** Levels start at 1 and go up every 300 XP. */
     public static int level(int totalXp) {
         return 1 + totalXp / XP_PER_LEVEL;
     }

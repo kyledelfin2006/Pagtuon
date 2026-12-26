@@ -34,16 +34,20 @@ class RateLimitFilter extends OncePerRequestFilter {
         this.events = events;
     }
 
+    /** Passes the request on, or answers 429 when the address has used up its limit for that path. */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        // Only POSTs to log in and register are counted. Other requests get no counter.
         AttemptCounter counter = request.getMethod().equals("POST")
                 ? counterByPath.get(request.getServletPath())
                 : null;
+        // Count this attempt against the address and carry on if it is within the limit.
         if (counter == null || counter.tryAcquire(request.getRemoteAddr())) {
             chain.doFilter(request, response);
             return;
         }
+        // Over the limit: log it, say when to retry, and stop here.
         events.rateLimited(request);
         response.setHeader(HttpHeaders.RETRY_AFTER, retryAfterByPath.get(request.getServletPath()));
         errors.write(response, HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED",

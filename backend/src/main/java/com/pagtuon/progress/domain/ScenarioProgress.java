@@ -45,6 +45,7 @@ public class ScenarioProgress {
         return currentStep;
     }
 
+    /** Whether the scenario has been finished at least once. A replay does not undo this. */
     public boolean isCompleted() {
         return status == Status.COMPLETED;
     }
@@ -61,6 +62,7 @@ public class ScenarioProgress {
         return completedAt;
     }
 
+    /** Sets the step the user is on. */
     public void moveTo(String stepId) {
         currentStep = stepId;
     }

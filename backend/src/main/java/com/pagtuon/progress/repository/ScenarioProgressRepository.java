@@ -13,9 +13,14 @@ public interface ScenarioProgressRepository extends Repository<ScenarioProgress,
 
     Optional<ScenarioProgress> findByUserIdAndScenarioId(long userId, String scenarioId);
 
+    /** The user's completed scenarios, oldest first. A replay in progress stays in the list. */
     @Query("SELECT p FROM ScenarioProgress p WHERE p.userId = :userId AND p.xpEarned IS NOT NULL ORDER BY p.completedAt")
     List<ScenarioProgress> findCompleted(long userId);
 
+    /**
+     * Creates the row for a scenario the user is starting. Does nothing if it exists, so two simultaneous first
+     * visits cannot create two.
+     */
     @Modifying
     @Query(nativeQuery = true, value = """
             INSERT INTO scenario_progress (user_id, scenario_id, current_step, status)
