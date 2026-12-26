@@ -6,9 +6,11 @@ import { messageOf, useLoad } from '../api/useLoad'
 import { ChatPanel } from '../components/ChatPanel'
 import { directId, GROUP_ID, toConversations } from '../components/conversations'
 import { EvidencePanel } from '../components/EvidencePanel'
+import { HowItWorks } from '../components/HowItWorks'
 import { ErrorMessage, Waiting } from '../components/Layout'
 import { LessonContent } from '../components/LessonContent'
 import { StepForm } from '../components/StepForm'
+import { StepMeter } from '../components/StepMeter'
 
 export function ScenarioPage() {
   const id = useParams().id!
@@ -87,51 +89,61 @@ function ScenarioPlayer({ id }: { id: string }) {
   return (
     <div className="scenario">
       <title>{`${scenario.title} | Pagtuon`}</title>
-      <h1 className="visually-hidden">{scenario.title}</h1>
+      <header className="scenario-bar">
+        <h1>{scenario.title}</h1>
+        <StepMeter
+          number={scenario.stepNumber}
+          count={scenario.stepCount}
+          answered={scenario.stepNumber - (result?.correct ? 0 : 1)}
+          lessonFirst={scenario.requiredLessonId !== null}
+        />
+      </header>
+      <HowItWorks />
       <ChatPanel conversations={conversations} activeId={openChat} onOpen={setOpenChat} seen={seen}>
         {hintButton && <div className="composer">{hintButton}</div>}
       </ChatPanel>
 
       <div className="task" ref={taskArea} tabIndex={-1} aria-label="Your task" role="region">
         <EvidencePanel evidence={scenario.evidence} />
-
-        {step && (
-          <StepForm
-            key={step.id}
-            step={step}
-            busy={busy === 'answer'}
-            disabled={busy !== null || result?.correct === true}
-            onSubmit={submit}
-          />
-        )}
-
-        <div role="status">
-          {result && (
-            <p className={result.correct ? 'feedback right' : 'feedback wrong'}>
-              <strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong> {result.feedback}
-            </p>
+        <div className="task-body">
+          {step && (
+            <StepForm
+              key={step.id}
+              step={step}
+              busy={busy === 'answer'}
+              disabled={busy !== null || result?.correct === true}
+              onSubmit={submit}
+            />
           )}
-          {step?.suggestHint && step.nextHint && !result?.correct && (
-            <p className="suggestion">
-              Stuck? {step.nextHint.from} can help. Use the button under the chat to ask for a hint.
-            </p>
+
+          <div role="status">
+            {result && (
+              <p className={result.correct ? 'feedback right' : 'feedback wrong'}>
+                <strong>{result.correct ? 'Correct.' : 'Not quite.'}</strong> {result.feedback}
+              </p>
+            )}
+            {step?.suggestHint && step.nextHint && !result?.correct && (
+              <p className="suggestion">
+                Stuck? {step.nextHint.from} can help. Use the button under the chat to ask for a hint.
+              </p>
+            )}
+          </div>
+
+          {error && <ErrorMessage message={error} />}
+
+          {result?.correct && !finished && (
+            <button type="button" autoFocus disabled={busy !== null} onClick={goOn}>
+              Continue
+            </button>
+          )}
+          {finished && <Finished xp={result.xpEarned!} skill={scenario.skill} />}
+          {scenario.requiredLessonId && !result && (
+            <>
+              <p className="lesson-intro">Read “The essentials” and pass the quick check to go on. The rest of the lesson goes deeper.</p>
+              <LessonContent lessonId={scenario.requiredLessonId} onPassed={goOn} />
+            </>
           )}
         </div>
-
-        {error && <ErrorMessage message={error} />}
-
-        {result?.correct && !finished && (
-          <button type="button" autoFocus disabled={busy !== null} onClick={goOn}>
-            Continue
-          </button>
-        )}
-        {finished && <Finished xp={result.xpEarned!} skill={scenario.skill} />}
-        {scenario.requiredLessonId && !result && (
-          <>
-            <p className="lesson-intro">Read this lesson and pass the quick check to go on.</p>
-            <LessonContent lessonId={scenario.requiredLessonId} onPassed={goOn} />
-          </>
-        )}
       </div>
     </div>
   )
@@ -147,7 +159,7 @@ function Finished({ xp, skill }: { xp: number; skill: string }) {
       </h2>
       <p>{xp > 0 ? `New skill: ${skill}` : 'Replays are for practice and earn no XP.'}</p>
       <p className="finished-links">
-        <Link className="button" to="/">
+        <Link className="button" to="/scenarios">
           Back to scenarios
         </Link>
         <Link to="/progress">See your progress</Link>

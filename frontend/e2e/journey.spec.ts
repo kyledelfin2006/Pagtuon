@@ -31,8 +31,11 @@ async function expectAccessible(page: Page) {
 
 async function register(page: Page) {
   await page.goto('/')
-  await expect(page).toHaveURL(/\/login$/)
-  await press(page, 'link', 'Create an account')
+  await expect(page.getByRole('heading', { name: 'Train for the job, not just the exam.' })).toBeVisible()
+  await expectAccessible(page)
+  await press(page, 'link', 'Start the first scenario')
+  await expect(page).toHaveURL(/\/register$/)
+  await expectAccessible(page)
   await tabTo(page, 'textbox', 'Name')
   await page.keyboard.type('<script>alert(1)</script>')
   await page.keyboard.press('Tab')
@@ -59,6 +62,12 @@ test('a new user finishes scenario 001 with the keyboard, three hints and 50 XP'
   await expect(page.getByRole('log', { name: 'Messages in Something went wrong' })).toContainText(
     'Check the logs before you touch anything.',
   )
+  await expect(page.getByRole('heading', { name: 'How this works' })).toBeVisible()
+  await expectAccessible(page)
+  await press(page, 'button', 'Got it')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'How this works' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'How this works' })).toHaveCount(0)
   await expectAccessible(page)
 
   await pick(page, 'The server is down', 0)
@@ -79,7 +88,12 @@ test('a new user finishes scenario 001 with the keyboard, three hints and 50 XP'
   await page.keyboard.press('Space')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Space')
   await press(page, 'button', 'Check answers')
+  await page.getByRole('button', { name: 'Continue' }).waitFor()
+  await expectAccessible(page)
+  await page.keyboard.press('Enter')
 
   await pick(page, 'Line 1: try {', 3)
   await expectAccessible(page)
@@ -96,6 +110,14 @@ test('a new user finishes scenario 001 with the keyboard, three hints and 50 XP'
   await expectAccessible(page)
 
   await pick(page, '200 with an error message', 1)
+  await press(page, 'button', 'Submit answer')
+  await page.getByRole('button', { name: 'Continue' }).waitFor()
+  await page.keyboard.press('Enter')
+  await pick(page, 'InsufficientBalanceException in PaymentService, line 42', 2)
+  await press(page, 'button', 'Submit answer')
+  await page.getByRole('button', { name: 'Continue' }).waitFor()
+  await page.keyboard.press('Enter')
+  await pick(page, 'Return 422, as for a low balance', 2)
   await press(page, 'button', 'Submit answer')
   await page.getByRole('button', { name: 'Continue' }).waitFor()
   await page.keyboard.press('Enter')

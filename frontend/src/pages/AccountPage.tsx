@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { messageOf } from '../api/useLoad'
 import { Brand } from '../components/Brand'
 import { ErrorMessage } from '../components/Layout'
+import { DESCRIPTION, Slogan } from '../components/Pitch'
 
 export function AccountPage({ mode }: { mode: 'login' | 'register' }) {
   const navigate = useNavigate()
@@ -21,7 +22,7 @@ export function AccountPage({ mode }: { mode: 'login' | 'register' }) {
     try {
       if (registering) await api.register(email, password, String(form.get('displayName')))
       await api.login(email, password)
-      navigate(location.state?.from ?? '/', { replace: true })
+      navigate(location.state?.from ?? '/scenarios', { replace: true })
     } catch (failure) {
       setError(messageOf(failure))
       setBusy(false)
@@ -32,10 +33,15 @@ export function AccountPage({ mode }: { mode: 'login' | 'register' }) {
     <main className="account">
       <title>{`${title} | Pagtuon`}</title>
       <div className="account-pitch">
-        <p>Train for the job, not just the exam.</p>
+        <p className="lettering">
+          <Slogan />
+        </p>
+        <p className="lead">{DESCRIPTION}</p>
       </div>
       <div className="account-form">
-        <Brand />
+        <Link to="/" className="brand-link">
+          <Brand />
+        </Link>
         <h1>{title}</h1>
         <form
           onSubmit={(event) => {

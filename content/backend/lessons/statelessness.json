@@ -1,0 +1,37 @@
+{
+  "id": "statelessness",
+  "module": "rest-apis",
+  "title": "Statelessness",
+  "order": 3,
+  "body": "statelessness.md",
+  "quickCheck": [
+    {
+      "id": "q1",
+      "question": "What does it mean that an API is stateless?",
+      "choices": ["It has no database", "No server relies on its own memory of earlier requests", "Customers never have to log in"],
+      "answer": 1,
+      "explanation": "The data still lives in a database. What goes away is the hidden memory of one server."
+    },
+    {
+      "id": "q2",
+      "question": "Two servers each keep sessions in their own memory. What will customers notice?",
+      "choices": ["They seem to be logged out at random", "Every request fails", "Nothing, the servers copy the sessions"],
+      "answer": 0,
+      "explanation": "A request works only when it reaches the server that created the session."
+    },
+    {
+      "id": "q3",
+      "question": "Why is always sending a customer to the same server not a real fix?",
+      "choices": ["It makes every request slower", "Customers can't change their password", "They are still logged out when that server restarts"],
+      "answer": 2,
+      "explanation": "The session still lives in one place that can disappear. The problem is only seen less often."
+    },
+    {
+      "id": "q4",
+      "question": "Logging out must work at once. Which login does that without anything extra?",
+      "choices": ["A session in a shared store", "A signed token that is valid for 30 days"],
+      "answer": 0,
+      "explanation": "Delete the session and it is over. A signed token stays valid until it expires, unless you add something to stop it."
+    }
+  ]
+}

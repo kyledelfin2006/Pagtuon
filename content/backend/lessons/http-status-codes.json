@@ -2,10 +2,29 @@
   "id": "http-status-codes",
   "module": "rest-apis",
   "title": "HTTP status codes",
-  "order": 1,
+  "order": 2,
   "body": "http-status-codes.md",
   "quickCheck": [
-    { "id": "q1", "question": "Which range means the client's request was the problem?", "choices": ["2xx", "4xx", "5xx"], "answer": 1 },
-    { "id": "q2", "question": "Which range means the server failed?", "choices": ["2xx", "4xx", "5xx"], "answer": 2 }
+    {
+      "id": "q1",
+      "question": "Which range means the client's request was the problem?",
+      "choices": ["2xx", "4xx", "5xx"],
+      "answer": 1,
+      "explanation": "4xx tells the caller to change something, such as the request, the login or the balance."
+    },
+    {
+      "id": "q2",
+      "question": "Which range means the server failed?",
+      "choices": ["2xx", "4xx", "5xx"],
+      "answer": 2,
+      "explanation": "5xx tells the caller that the fault is not theirs, and tells your team to look at it."
+    },
+    {
+      "id": "q3",
+      "question": "An error has a code and a message. Which one should the app use to decide what to do?",
+      "choices": ["The code", "The message", "Either one"],
+      "answer": 0,
+      "explanation": "The code never changes. The message is written for people and may be reworded or translated."
+    }
   ]
 }

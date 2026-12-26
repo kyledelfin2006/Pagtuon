@@ -23,13 +23,11 @@ export function Layout() {
         Skip to content
       </a>
       <header className="site-header">
-        <Link to="/" className="brand-link">
+        <Link to="/scenarios" className="brand-link">
           <Brand />
         </Link>
         <nav aria-label="Main">
-          <NavLink to="/" end>
-            Scenarios
-          </NavLink>
+          <NavLink to="/scenarios">Scenarios</NavLink>
           <NavLink to="/lessons">Lessons</NavLink>
           <NavLink to="/progress">Progress</NavLink>
         </nav>

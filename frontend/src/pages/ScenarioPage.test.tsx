@@ -26,6 +26,8 @@ const scenario: Scenario = {
   status: 'open',
   messages: [{ from: 'Kuya Migs', role: 'Senior Developer', text: '<img src=x onerror=alert(1)>', channel: 'group' }],
   evidence: [{ type: 'log', content: 'POST /payments 500' }],
+  stepNumber: 2,
+  stepCount: 4,
   currentStep: pick,
   requiredLessonId: null,
   revealedHints: [],
@@ -57,6 +59,7 @@ test('shows the group chat as text and the evidence', async () => {
   const chat = screen.getByRole('log', { name: 'Messages in Payment trouble' })
   expect(within(chat).getByText('<img src=x onerror=alert(1)>')).toBeInTheDocument()
   expect(screen.getByText('POST /payments 500')).toBeInTheDocument()
+  expect(screen.getByText('Question 2 of 4')).toBeInTheDocument()
 })
 
 test('a wrong answer keeps the step open, and the second one suggests a hint', async () => {
@@ -86,7 +89,7 @@ test('asking for a hint opens a personal chat with the character', async () => {
   const chat = await screen.findByRole('log', { name: 'Messages in Kuya Migs' })
   expect(within(chat).getByText('Read the log')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /for a hint/ })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: /Payment trouble/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Group chat' }))
   expect(screen.getByRole('log', { name: 'Messages in Payment trouble' })).toBeInTheDocument()
 })
 
@@ -115,10 +118,12 @@ test('a right answer waits for Continue, then shows the lesson', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Check answers' }))
   expect(await screen.findByText(/One answer is wrong/)).toBeInTheDocument()
 
-  quiz.mockResolvedValueOnce({ passed: true, wrongQuestionIds: [] })
+  quiz.mockResolvedValueOnce({ passed: true, wrongQuestionIds: [], explanations: { q1: 'B is right.' } })
   vi.mocked(api.scenario).mockResolvedValue({ ...scenario, currentStep: { ...pick, id: 'next', question: 'Next one?' } })
   await userEvent.click(screen.getByRole('radio', { name: 'B' }))
   await userEvent.click(screen.getByRole('button', { name: 'Check answers' }))
+  expect(await screen.findByText('B is right.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
   expect(await screen.findByText('Next one?')).toBeInTheDocument()
 })
 

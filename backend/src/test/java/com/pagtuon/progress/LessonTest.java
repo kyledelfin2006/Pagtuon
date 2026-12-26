@@ -38,9 +38,12 @@ class LessonTest extends IntegrationTest {
         assertThat(failed.get("passed").asBoolean()).isFalse();
         assertThat(failed.get("wrongQuestionIds").get(0).asString()).isEqualTo("q1");
         assertThat(failed.get("wrongQuestionIds").size()).isEqualTo(1);
+        assertThat(failed.has("explanations")).isFalse();
         assertThat(learner.get("/api/lessons/first-lesson").json().get("passed").asBoolean()).isFalse();
 
-        assertThat(quiz(learner, RIGHT).json().get("passed").asBoolean()).isTrue();
+        JsonNode passed = quiz(learner, RIGHT).json();
+        assertThat(passed.get("passed").asBoolean()).isTrue();
+        assertThat(passed.get("explanations").get("q1").asString()).isEqualTo("SECRET explanation q1");
         assertThat(quiz(learner, RIGHT).status()).as("passing again").isEqualTo(200);
         assertThat(learner.get("/api/lessons/first-lesson").json().get("passed").asBoolean()).isTrue();
         assertThat(newLearner().get("/api/lessons/first-lesson").json().get("passed").asBoolean())

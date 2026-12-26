@@ -67,6 +67,7 @@ class ContentValidator {
             validId("id", question.id());
             check(questionIds.add(question.id()), "the id is used twice");
             text("question", question.question());
+            text("explanation", question.explanation());
             question.choices().forEach(choice -> text("every choice", choice));
             check(question.choices().size() >= 2, "at least two choices are needed");
             check(question.answer() != null && question.answer() >= 0 && question.answer() < question.choices().size(),
@@ -82,6 +83,7 @@ class ContentValidator {
         text("title", scenario.title());
         text("skill", scenario.skill());
         check(scenario.skill() == null || scenario.skill().length() <= 200, "skill is longer than 200 characters");
+        check(scenario.difficulty() != null, "difficulty is missing");
         check(scenario.xp() != null && scenario.xp() == SCENARIO_XP, "xp must be " + SCENARIO_XP);
         check(scenario.lessonId() != null && lessonIds.contains(scenario.lessonId()),
                 "lessonId '" + scenario.lessonId() + "' does not match a lesson");

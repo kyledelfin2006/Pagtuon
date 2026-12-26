@@ -8,20 +8,20 @@ export function LessonsPage() {
   const { data: modules, error, reload } = useLoad('lessons', api.lessons)
   if (!modules) return <Waiting error={error} onRetry={reload} />
   return (
-    <div className="page">
+    <div className="page narrow">
       <title>Lessons | Pagtuon</title>
       <h1>Lessons</h1>
       {modules.map(({ module, lessons }) => (
         <section key={module} className="module">
           <h2>{moduleName(module)}</h2>
-          <ul>
+          <ol>
             {lessons.map((lesson) => (
               <li key={lesson.id}>
                 <Link to={`/lessons/${lesson.id}`}>{lesson.title}</Link>
                 {lesson.passed && <span className="passed">Passed</span>}
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
       ))}
     </div>

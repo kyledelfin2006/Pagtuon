@@ -39,10 +39,12 @@ class ScenarioTest extends IntegrationTest {
     void aFullPlaythroughEarnsAHundredXpAndUnlocksTheNextScenario() {
         assertThat(statuses(learner)).containsExactly("open", "locked");
         assertThat(view().get("currentStep").get("id").asString()).isEqualTo("pick");
+        assertStepNumber(1);
 
         Response wrong = answer("pick", "choiceId", "a");
         assertResult(wrong, false, "SECRET feedback pick a", null, "pick");
         assertResult(answer("pick", "choiceId", "b"), true, "SECRET feedback pick b", null, "spot");
+        assertStepNumber(2);
         passLesson("first-lesson");
         assertResult(answer("spot", "line", 1), false, "SECRET feedback spot wrong", null, "spot");
         assertResult(answer("spot", "line", 2), true, "SECRET feedback spot right", null, "sort");
@@ -55,6 +57,13 @@ class ScenarioTest extends IntegrationTest {
                 .query(String.class).list()).containsExactly("Skill one");
         assertThat(jdbc.sql("SELECT answer_json ->> 'choiceId' FROM attempts WHERE user_id = ? ORDER BY id LIMIT 1")
                 .param(userId).query(String.class).single()).isEqualTo("a");
+    }
+
+    @Test
+    void theListShowsTheFirstMessageOfEachScenario() {
+        JsonNode first = learner.get("/api/tracks/backend").json().get("scenarios").get(0);
+        assertThat(first.get("opening").get("from").asString()).isEqualTo("Ana");
+        assertThat(first.get("opening").get("text").asString()).isEqualTo("Said to everyone");
     }
 
     @Test
@@ -247,6 +256,11 @@ class ScenarioTest extends IntegrationTest {
 
     private Response hint(String stepId) {
         return learner.post("/api/scenarios/first/hints", Map.of("stepId", stepId));
+    }
+
+    private void assertStepNumber(int number) {
+        assertThat(view().get("stepNumber").asInt()).isEqualTo(number);
+        assertThat(view().get("stepCount").asInt()).isEqualTo(3);
     }
 
     private static List<String> statuses(ApiClient client) {

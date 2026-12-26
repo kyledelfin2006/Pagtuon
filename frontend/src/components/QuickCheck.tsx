@@ -4,10 +4,16 @@ import type { Lesson } from '../api/types'
 import { messageOf } from '../api/useLoad'
 import { ErrorMessage } from './Layout'
 
-export function QuickCheck({ lesson, onPassed }: { lesson: Lesson; onPassed: () => void }) {
+type Props = {
+  lesson: Lesson
+  /** Shows a Continue button after passing, so that the explanations can be read first. */
+  onContinue?: () => void
+}
+
+export function QuickCheck({ lesson, onContinue }: Props) {
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [wrong, setWrong] = useState<string[]>([])
-  const [passed, setPassed] = useState(false)
+  const [explanations, setExplanations] = useState<Record<string, string> | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -17,8 +23,7 @@ export function QuickCheck({ lesson, onPassed }: { lesson: Lesson; onPassed: () 
     try {
       const result = await api.quiz(lesson.id, answers)
       setWrong(result.wrongQuestionIds)
-      setPassed(result.passed)
-      if (result.passed) onPassed()
+      if (result.passed) setExplanations(result.explanations ?? {})
     } catch (failure) {
       setError(messageOf(failure))
     } finally {
@@ -34,11 +39,13 @@ export function QuickCheck({ lesson, onPassed }: { lesson: Lesson; onPassed: () 
         void submit()
       }}
     >
-      <h2>Quick check</h2>
+      <h2 id="quick-check" tabIndex={-1}>
+        Quick check
+      </h2>
       {lesson.quickCheck.map((question) => {
         const isWrong = wrong.includes(question.id)
         return (
-          <fieldset key={question.id} disabled={busy}>
+          <fieldset key={question.id} disabled={busy || explanations !== null}>
             <legend>{question.question}</legend>
             <div className="choices inline">
               {question.choices.map((choice, index) => (
@@ -57,6 +64,7 @@ export function QuickCheck({ lesson, onPassed }: { lesson: Lesson; onPassed: () 
               ))}
             </div>
             {isWrong && <p className="wrong-note">Not this one. Look at the lesson again.</p>}
+            {explanations?.[question.id] && <p className="explanation">{explanations[question.id]}</p>}
           </fieldset>
         )
       })}
@@ -67,12 +75,19 @@ export function QuickCheck({ lesson, onPassed }: { lesson: Lesson; onPassed: () 
             often as you like.
           </p>
         )}
-        {passed && <p className="feedback right">Quick check passed.</p>}
+        {explanations && <p className="feedback right">Quick check passed.</p>}
       </div>
       {error && <ErrorMessage message={error} />}
-      <button type="submit" disabled={busy || Object.keys(answers).length < lesson.quickCheck.length}>
-        {busy ? 'Checking…' : 'Check answers'}
-      </button>
+      {!explanations && (
+        <button type="submit" disabled={busy || Object.keys(answers).length < lesson.quickCheck.length}>
+          {busy ? 'Checking…' : 'Check answers'}
+        </button>
+      )}
+      {explanations && onContinue && (
+        <button type="button" autoFocus onClick={onContinue}>
+          Continue
+        </button>
+      )}
     </form>
   )
 }

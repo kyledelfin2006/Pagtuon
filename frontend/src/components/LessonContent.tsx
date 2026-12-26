@@ -10,9 +10,12 @@ export function LessonContent({ lessonId, onPassed }: { lessonId: string; onPass
   if (!lesson) return <Waiting error={error} onRetry={reload} />
   return (
     <article className="lesson">
+      <p>
+        <a href="#quick-check">Go to the quick check</a>
+      </p>
       <Markdown text={lesson.markdown} />
       {lesson.passed && <p className="feedback right">You have already passed this quick check.</p>}
-      <QuickCheck lesson={lesson} onPassed={() => onPassed?.()} />
+      <QuickCheck lesson={lesson} onContinue={onPassed} />
     </article>
   )
 }

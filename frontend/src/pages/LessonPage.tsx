@@ -4,7 +4,7 @@ import { LessonContent } from '../components/LessonContent'
 export function LessonPage() {
   const id = useParams().id!
   return (
-    <div className="page">
+    <div className="page narrow">
       <title>Lesson | Pagtuon</title>
       <p>
         <Link to="/lessons">All lessons</Link>

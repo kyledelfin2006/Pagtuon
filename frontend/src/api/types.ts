@@ -3,13 +3,17 @@
 export type User = { id: number; email: string; displayName: string; role: 'USER' | 'ADMIN' }
 
 export type ScenarioStatus = 'locked' | 'open' | 'done'
+export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
 
 export type ScenarioSummary = {
   id: string
   title: string
   skill: string
+  difficulty: Difficulty
   xp: number
   status: ScenarioStatus
+  /** The first message, which shows what the scenario is about. */
+  opening: Message
 }
 
 export type Message = { from: string; role: string; text: string; channel: 'group' | 'direct' }
@@ -36,6 +40,9 @@ export type Scenario = {
   status: ScenarioStatus
   messages: Message[]
   evidence: Evidence[]
+  /** Counts from 1. While a lesson has to be passed, this is the question after it. */
+  stepNumber: number
+  stepCount: number
   /** Null while the quick check of requiredLessonId still has to be passed. */
   currentStep: Step | null
   requiredLessonId: string | null
@@ -63,7 +70,12 @@ export type Lesson = {
   passed: boolean
 }
 
-export type QuizResult = { passed: boolean; wrongQuestionIds: string[] }
+export type QuizResult = {
+  passed: boolean
+  wrongQuestionIds: string[]
+  /** By question id. Only sent once every answer is right. */
+  explanations?: Record<string, string>
+}
 
 export type Progress = {
   totalXp: number

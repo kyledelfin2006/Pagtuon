@@ -6,7 +6,7 @@ export function NotFoundPage() {
       <title>Page not found | Pagtuon</title>
       <h1>There is no page here</h1>
       <p>
-        The address may be mistyped. <Link to="/">Go to scenarios</Link>
+        The address may be mistyped. <Link to="/scenarios">Go to scenarios</Link>
       </p>
     </div>
   )

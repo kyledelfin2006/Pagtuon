@@ -3,6 +3,7 @@
   "track": "backend",
   "title": "Something went wrong",
   "skill": "Can return useful API errors",
+  "difficulty": "beginner",
   "lessonId": "http-status-codes",
   "lessonAfterStep": "diagnose",
   "xp": 100,
@@ -10,19 +11,25 @@
     { "from": "Aling Nena", "role": "Customer", "text": "My payment failed and it only says 'Something went wrong'. What do I do?" },
     { "from": "Sir Ramon", "role": "CEO", "text": "It's payday. We can't look broken today." },
     { "from": "Ma'am Reyes", "role": "Product Manager", "text": "Customers need to know why it failed and what to do next." },
+    { "from": "Ate Liza", "role": "Customer Support", "text": "I have 37 of these today. I can't tell them anything either, because I see the same message." },
     { "from": "Kuya Migs", "role": "Senior Developer", "text": "Check the logs before you touch anything." }
   ],
   "evidence": [
-    { "type": "log", "content": "POST /payments 500 InsufficientBalanceException" }
+    { "type": "log", "content": "09:14:02  GET  /balance   200\n09:14:31  POST /payments  500  InsufficientBalanceException\n09:15:10  POST /payments  500  InsufficientBalanceException\n09:15:12  GET  /balance   200" },
+    { "type": "ticket", "content": "Ticket 118, Customer Support\nAling Nena tried to send 500 pesos, twice. Her balance is 320 pesos.\nThe app showed 'Something went wrong' both times." }
   ],
   "start": "diagnose",
   "steps": {
     "diagnose": {
       "type": "choice",
       "question": "What is the actual problem?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Compare the amount in the ticket with her balance." }
+      ],
       "choices": [
         { "id": "a", "text": "The server is down", "correct": false, "feedback": "The server received the request and replied." },
-        { "id": "b", "text": "An expected case is returned as a server error", "correct": true, "feedback": "Right. A low balance isn't a server crash." }
+        { "id": "b", "text": "An expected case is returned as a server error", "correct": true, "feedback": "Right. A low balance isn't a server crash." },
+        { "id": "c", "text": "The payment worked, but the app shows an error message anyway", "correct": false, "feedback": "The log says InsufficientBalanceException, so the payment was refused." }
       ],
       "next": "spot"
     },
@@ -57,7 +64,33 @@
       "choices": [
         { "id": "a", "text": "200 with an error message", "correct": false, "feedback": "The app would treat the payment as successful." },
         { "id": "b", "text": "422 with a clear error code and message", "correct": true, "feedback": "Now the app can tell the customer what to do." },
-        { "id": "c", "text": "500 with a longer message", "correct": false, "feedback": "This still reports an expected case as a server failure." }
+        { "id": "c", "text": "500 with a longer message that names the reason", "correct": false, "feedback": "This still reports an expected case as a server failure." }
+      ],
+      "next": "message"
+    },
+    "message": {
+      "type": "choice",
+      "question": "Which message should Aling Nena see?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Ma'am Reyes asked for two things. Which message has both?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "InsufficientBalanceException in PaymentService, line 42", "correct": false, "feedback": "This is for developers. It belongs in the log, not on her screen." },
+        { "id": "b", "text": "Error 422. Please contact support.", "correct": false, "feedback": "The number means nothing to her, and support can't add money to her balance." },
+        { "id": "c", "text": "Your balance is too low. Cash in and try again.", "correct": true, "feedback": "It says what happened and what she can do about it." }
+      ],
+      "next": "unexpected"
+    },
+    "unexpected": {
+      "type": "choice",
+      "question": "Later, the database stops answering in the middle of a payment. What should the API do?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Who has to act this time: the customer or us?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Return 422, as for a low balance", "correct": false, "feedback": "The customer did nothing wrong and can't fix this. It is our failure." },
+        { "id": "b", "text": "Return 500 with the full database error, so support can help", "correct": false, "feedback": "It is a server error, but the details would show strangers how our system is built." },
+        { "id": "c", "text": "Return 500 with a general message, and log the full error for us", "correct": true, "feedback": "Right. Here 500 is honest. The customer gets a safe message, and we get the details." }
       ],
       "next": "transfer"
     },
@@ -66,7 +99,8 @@
       "question": "A payment names a receiver account that doesn't exist. What fits best?",
       "choices": [
         { "id": "a", "text": "500, because the payment failed", "correct": false, "feedback": "The server did not break." },
-        { "id": "b", "text": "422 with the code RECEIVER_NOT_FOUND", "correct": true, "feedback": "Correct. The app can ask the customer to check the number." }
+        { "id": "b", "text": "422 with the code RECEIVER_NOT_FOUND", "correct": true, "feedback": "Correct. The app can ask the customer to check the number." },
+        { "id": "c", "text": "401, because we don't know the account", "correct": false, "feedback": "401 means that the caller isn't logged in. This customer is." }
       ],
       "next": null
     }
