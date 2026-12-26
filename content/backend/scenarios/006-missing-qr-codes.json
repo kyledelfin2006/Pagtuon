@@ -1,0 +1,146 @@
+{
+  "id": "backend-006",
+  "track": "backend",
+  "title": "The missing QR codes",
+  "skill": "Can tell 'not found' from 'could not check'",
+  "difficulty": "advanced",
+  "lessonId": "http-status-codes",
+  "lessonAfterStep": "cause",
+  "xp": 100,
+  "messages": [
+    { "from": "Mang Tomas", "role": "Customer", "text": "My customers can't pay at my store. My QR code says 'Not found'." },
+    { "from": "Ate Liza", "role": "Customer Support", "text": "40 stores have this. Others are fine. I checked: none of them deleted their code." },
+    { "from": "Ma'am Reyes", "role": "Product Manager", "text": "Our file storage had trouble from 08:00 to 08:20. It's 10:00 now and storage is healthy. So why isn't this over?" },
+    { "from": "Sir Ramon", "role": "CEO", "text": "Did we lose their files? And why did nobody get an alarm at 08:00?" },
+    { "from": "Kuya Migs", "role": "Senior Developer", "text": "Follow one store through every log: the CDN, our server and the storage. The QR images are public, so the CDN keeps copies. MISS means it asked our server. HIT means it used a copy." }
+  ],
+  "evidence": [
+    { "type": "log", "content": "CDN log\n08:05:12  GET /stores/311/qr.png  MISS  404\n10:00:40  GET /stores/311/qr.png  HIT   404\n10:01:05  GET /stores/740/qr.png  MISS  200" },
+    { "type": "log", "content": "Our server\n08:05:12  GET /stores/311/qr.png  StorageTimeoutException, answered 404\n10:01:05  GET /stores/740/qr.png  answered 200" },
+    { "type": "ticket", "content": "Storage check, 10:05\nstores/311/qr.png exists. Last changed on 3 March.\n\nSettings\nThe CDN keeps every answer from /stores for 4 hours.\nThe alarm rings when more than 1% of answers are 5xx." }
+  ],
+  "start": "diagnose",
+  "steps": {
+    "diagnose": {
+      "type": "choice",
+      "question": "Why is store 311's code still 'not found' at 10:00?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Which of our logs has no line for 10:00:40?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "The file was deleted during the storage trouble", "correct": false, "feedback": "The storage check found it, unchanged since 3 March." },
+        { "id": "b", "text": "The CDN is repeating an answer from 08:05", "correct": true, "feedback": "Right. HIT means a copy. Our server never saw the request at 10:00." },
+        { "id": "c", "text": "The storage is still too slow", "correct": false, "feedback": "Store 740 loaded at 10:01, through our server and the storage." }
+      ],
+      "next": "cause"
+    },
+    "cause": {
+      "type": "choice",
+      "question": "What was wrong with the answer our server gave at 08:05?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Compare what the storage told us with what we told the CDN." }
+      ],
+      "choices": [
+        { "id": "a", "text": "It said the file doesn't exist, when we had only failed to read it", "correct": true, "feedback": "Right. 'Not found' and 'could not check' are different." },
+        { "id": "b", "text": "It should have waited until the storage was back", "correct": false, "feedback": "The storage was in trouble for 20 minutes. No customer waits that long at a counter." },
+        { "id": "c", "text": "Nothing, because the file could not be found", "correct": false, "feedback": "The log says timeout. The storage never said that the file was missing." }
+      ],
+      "next": "spot"
+    },
+    "spot": {
+      "type": "spot_bug",
+      "question": "Which line turns a storage problem into 'not found'?",
+      "lines": [
+        "@GetMapping(\"/stores/{id}/qr.png\")",
+        "ResponseEntity<byte[]> qrCode(@PathVariable long id) {",
+        "  try {",
+        "    return ResponseEntity.ok(storage.read(\"stores/\" + id + \"/qr.png\"));",
+        "  } catch (IOException e) {",
+        "    return ResponseEntity.notFound().build();",
+        "  }",
+        "}"
+      ],
+      "correctLine": 6,
+      "feedback": {
+        "correct": "Yes. Every reading problem ends here, including a timeout.",
+        "incorrect": "Look for the line that chooses the answer when reading goes wrong."
+      },
+      "hints": [
+        { "from": "Kuya Migs", "text": "A timeout is an IOException too. Follow it through the code." }
+      ],
+      "next": "fix"
+    },
+    "fix": {
+      "type": "choice",
+      "question": "The storage doesn't answer in time. Which status should our server send?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Who has to act: the store, or us?" },
+        { "from": "Kuya Migs", "text": "The storage is a server behind our server." }
+      ],
+      "choices": [
+        { "id": "a", "text": "404, with the message 'try again later'", "correct": false, "feedback": "Programs read the status, not the message. The CDN would still see 'not found'." },
+        { "id": "b", "text": "422, because the request can't be carried out", "correct": false, "feedback": "The request is fine. A 4xx tells the caller to change something, and there is nothing to change." },
+        { "id": "c", "text": "504, because the storage didn't answer", "correct": true, "feedback": "Right. A 5xx says that the failure is on our side and that the file may well exist." }
+      ],
+      "next": "restore"
+    },
+    "restore": {
+      "type": "order_steps",
+      "question": "Stores can't take payments. Put the work in order, so that they can sell again soon and the problem stays away.",
+      "hints": [
+        { "from": "Kuya Migs", "text": "After the copies are deleted, the CDN asks our server again. What must work by then?" },
+        { "from": "Kuya Migs", "text": "The new code protects us next time. What do the stores need now?" },
+        { "from": "Kuya Migs", "text": "Storage, copies, check, release." }
+      ],
+      "items": [
+        { "id": "release", "text": "Release the code that answers 504" },
+        { "id": "purge", "text": "Delete the kept 404 answers from the CDN" },
+        { "id": "storage", "text": "Check that the storage works again" },
+        { "id": "verify", "text": "Load the QR code of store 311 and count the remaining 404s" }
+      ],
+      "correctOrder": ["storage", "purge", "verify", "release"],
+      "feedback": {
+        "correct": "Right. If the storage were still failing, new wrong answers would replace the old ones. Then help the stores, check that it worked, and prevent the next time.",
+        "incorrect": "Not yet. What must be healthy before the CDN asks for the images again? And what helps the stores soonest?"
+      },
+      "next": "alarm"
+    },
+    "alarm": {
+      "type": "choice",
+      "question": "Why did the alarm stay silent at 08:05?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Read the settings in the ticket again. What does the alarm count?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "The alarm counts 5xx answers, and we sent 404", "correct": true, "feedback": "Right. The wrong status misled our own monitoring too. With 504, the alarm would have rung." },
+        { "id": "b", "text": "The CDN hid the requests from our server", "correct": false, "feedback": "Our server saw the request at 08:05. It is in the second log." },
+        { "id": "c", "text": "Too few stores had the problem", "correct": false, "feedback": "That can't be seen here. The alarm didn't count any of them, because they weren't 5xx." }
+      ],
+      "next": "prevent"
+    },
+    "prevent": {
+      "type": "choice",
+      "question": "What should the CDN do with errors from now on?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Which answers are likely to change in the next few minutes?" },
+        { "from": "Kuya Migs", "text": "The images are the reason we have a CDN." }
+      ],
+      "choices": [
+        { "id": "a", "text": "Keep every answer for 4 hours, as before", "correct": false, "feedback": "With 504 instead of 404, stores would see the failure for 4 hours again." },
+        { "id": "b", "text": "Keep nothing at all, not even the images, so that every answer is fresh", "correct": false, "feedback": "Every scan would then reach our server and the storage. That is slower, and the next storage problem hits every store." },
+        { "id": "c", "text": "Keep images for 4 hours, 404 for a minute, 5xx never", "correct": true, "feedback": "Right. Good answers stay fast, and a wrong or temporary answer can't last." }
+      ],
+      "next": "transfer"
+    },
+    "transfer": {
+      "type": "choice",
+      "question": "Before a transfer, we ask the bank whether the account exists. The bank doesn't answer. What should the app show?",
+      "choices": [
+        { "id": "a", "text": "'This account doesn't exist. Check the number.'", "correct": false, "feedback": "The bank never said that. The customer might change a correct number." },
+        { "id": "b", "text": "'We couldn't check this account. Try again in a few minutes.'", "correct": true, "feedback": "Correct. It says what we know, and it doesn't blame the customer's number." },
+        { "id": "c", "text": "'Account found', so that the transfer can go on", "correct": false, "feedback": "The bank never said that either, and now money is moving." }
+      ],
+      "next": null
+    }
+  }
+}

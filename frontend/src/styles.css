@@ -740,6 +740,11 @@ button.link:hover:not(:disabled) {
   border: 1px solid var(--line);
 }
 
+/* Tickets can have several lines. */
+.evidence p {
+  white-space: pre-line;
+}
+
 .evidence pre {
   background: var(--navy-deep);
   border-color: var(--navy-deep);

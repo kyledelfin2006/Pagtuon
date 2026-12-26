@@ -1,0 +1,145 @@
+{
+  "id": "backend-007",
+  "track": "backend",
+  "title": "One balance, spent twice",
+  "skill": "Can protect a balance from simultaneous requests",
+  "difficulty": "advanced",
+  "lessonId": "idempotency",
+  "lessonAfterStep": "keys",
+  "xp": 100,
+  "messages": [
+    { "from": "Ma'am Reyes", "role": "Product Manager", "text": "Finance found an account that had 500 pesos and paid out 1,000. The app says its balance is 0." },
+    { "from": "Sir Ramon", "role": "CEO", "text": "I thought we fixed double charges with those keys. Did the fix break?" },
+    { "from": "Ate Liza", "role": "Customer Support", "text": "It's Mang Tomas's account. His family uses it on two phones." },
+    { "from": "Mang Tomas", "role": "Customer", "text": "We each withdrew 500 at the store. Both phones said it was fine!" },
+    { "from": "Kuya Migs", "role": "Senior Developer", "text": "Look at the keys first, then at the times. The two requests are very close together." }
+  ],
+  "evidence": [
+    { "type": "log", "content": "14:20:07.101  api-1  POST /withdrawals  key 4c2e  amount 500  balance read: 500\n14:20:07.104  api-2  POST /withdrawals  key d91a  amount 500  balance read: 500\n14:20:07.120  api-1  key 4c2e  201 Created  balance saved: 0\n14:20:07.123  api-2  key d91a  201 Created  balance saved: 0" },
+    { "type": "ticket", "content": "Finance report\nBalance at 14:00: 500 pesos\nPaid out: 500 + 500 = 1,000 pesos\nBalance now: 0 pesos\nMissing: 500 pesos" }
+  ],
+  "start": "diagnose",
+  "steps": {
+    "diagnose": {
+      "type": "choice",
+      "question": "What happened at 14:20:07?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Read the four lines in order of time. What did the second request see?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Both withdrawals read 500 before either one was saved", "correct": true, "feedback": "Right. Each saw enough money, because neither could see the other yet." },
+        { "id": "b", "text": "The app retried one withdrawal, and our key check failed", "correct": false, "feedback": "The keys are different, so these are two withdrawals. A retry would send the same key." },
+        { "id": "c", "text": "The app showed an old balance on one phone", "correct": false, "feedback": "What the phones showed doesn't matter. The log shows that our servers read 500 twice." }
+      ],
+      "next": "keys"
+    },
+    "keys": {
+      "type": "choice",
+      "question": "Why didn't the idempotency keys prevent this?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "In 'Charged twice', what did the two requests have in common?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "A key only stops repeats of one request, and these are two", "correct": true, "feedback": "Right. The keys did their job. This is a different problem that looks similar." },
+        { "id": "b", "text": "The keys had expired", "correct": false, "feedback": "They were used milliseconds apart, and each one was new." },
+        { "id": "c", "text": "The app should use one key for each account", "correct": false, "feedback": "Then the second withdrawal from an account would always be refused, even with enough money." }
+      ],
+      "next": "spot"
+    },
+    "spot": {
+      "type": "spot_bug",
+      "question": "Which line saves a balance that may already be out of date?",
+      "lines": [
+        "@Transactional",
+        "void withdraw(long accountId, int amount) {",
+        "  int balance = accounts.readBalance(accountId);",
+        "  if (balance < amount) throw new InsufficientBalanceException();",
+        "  accounts.saveBalance(accountId, balance - amount);",
+        "  payouts.add(accountId, amount);",
+        "}"
+      ],
+      "correctLine": 5,
+      "feedback": {
+        "correct": "Yes. It saves 500 minus 500, using the balance from line 3. The other withdrawal may have changed it since.",
+        "incorrect": "Look for the line that writes. Where does its number come from?"
+      },
+      "hints": [
+        { "from": "Kuya Migs", "text": "Two servers run this code at the same time. Where can they get in each other's way?" },
+        { "from": "Kuya Migs", "text": "@Transactional saves all changes or none. In most databases it doesn't stop two transactions from reading the same balance." }
+      ],
+      "next": "fix"
+    },
+    "fix": {
+      "type": "choice",
+      "question": "Both servers must be able to handle withdrawals. How do we protect the balance?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Checking and saving are two steps. What could happen between them?" },
+        { "from": "Kuya Migs", "text": "Which system do both servers share?" },
+        { "from": "Kuya Migs", "text": "UPDATE accounts SET balance = balance - 500 WHERE id = 7 AND balance >= 500" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Read the balance a second time just before saving", "correct": false, "feedback": "The gap gets smaller, but it is still there. Two requests can both pass the second check." },
+        { "id": "b", "text": "Let only one thread at a time run this method, with 'synchronized'", "correct": false, "feedback": "That works inside one server. These requests ran on api-1 and api-2." },
+        { "id": "c", "text": "Subtract in one database statement that runs only if the balance is enough", "correct": true, "feedback": "Right. The database handles the two one after the other, and the second finds too little money." }
+      ],
+      "next": "order"
+    },
+    "order": {
+      "type": "order_steps",
+      "question": "Put the new withdrawal in order. It must survive both a retry and a second withdrawal.",
+      "hints": [
+        { "from": "Kuya Migs", "text": "What must we know before the bank sends money?" },
+        { "from": "Kuya Migs", "text": "A repeat must stop before it touches the balance." },
+        { "from": "Kuya Migs", "text": "Key, subtract, check, send." }
+      ],
+      "items": [
+        { "id": "send", "text": "Ask the bank to pay out the money" },
+        { "id": "subtract", "text": "Subtract 500 in one statement, only if the balance is at least 500" },
+        { "id": "key", "text": "Save the key. If it was already there, answer from the first request and stop" },
+        { "id": "check", "text": "If the statement changed no row, answer 422 and stop" }
+      ],
+      "correctOrder": ["key", "subtract", "check", "send"],
+      "feedback": {
+        "correct": "Exactly. The key handles retries, the condition handles other withdrawals, and money leaves only after both.",
+        "incorrect": "Not safe yet. Money may leave only when we know that this isn't a repeat and that the balance was enough."
+      },
+      "next": "timeout"
+    },
+    "timeout": {
+      "type": "choice",
+      "question": "The money is subtracted, but the bank doesn't answer. What now?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "What does a timeout tell us about the payout?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Mark it as pending, and ask again with the same key", "correct": true, "feedback": "Right. The result is unknown, so we say so, and the same key makes asking again harmless." },
+        { "id": "b", "text": "Put the 500 pesos back in the account, because the payout failed", "correct": false, "feedback": "A timeout doesn't mean that it failed. If the bank did pay, the customer has the money twice." },
+        { "id": "c", "text": "Ask the bank to pay again, with a new key", "correct": false, "feedback": "If the first payout worked, a new key would pay a second time." }
+      ],
+      "next": "test"
+    },
+    "test": {
+      "type": "choice",
+      "question": "How do we show that the balance is safe now?",
+      "hints": [
+        { "from": "Kuya Migs", "text": "Which test would have failed yesterday?" }
+      ],
+      "choices": [
+        { "id": "a", "text": "Withdraw once and check that the balance is right", "correct": false, "feedback": "The old code would pass this test too." },
+        { "id": "b", "text": "Start many withdrawals at the same moment, and add up what is paid out", "correct": true, "feedback": "Right. The total may never be more than the balance. The old code fails this test, so it tells us something about the new code." },
+        { "id": "c", "text": "Withdraw twice, one after the other", "correct": false, "feedback": "The old code handles this correctly. The bug needs two requests at the same time." }
+      ],
+      "next": "transfer"
+    },
+    "transfer": {
+      "type": "choice",
+      "question": "One discount voucher is left, and two customers claim it at the same moment. What prevents giving it away twice?",
+      "choices": [
+        { "id": "a", "text": "Read how many are left, and give one if the number is above 0", "correct": false, "feedback": "Both requests can read 1. It is the same bug again." },
+        { "id": "b", "text": "Give each customer's request its own key", "correct": false, "feedback": "Keys stop repeats. These are two different customers." },
+        { "id": "c", "text": "Lower the number in one statement that runs only if it is above 0", "correct": true, "feedback": "Correct. Then look at whether a row changed. That happens for only one request, and only that customer gets the voucher." }
+      ],
+      "next": null
+    }
+  }
+}

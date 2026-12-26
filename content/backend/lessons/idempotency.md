@@ -278,6 +278,20 @@ An API can also insist on a condition by answering [`428 Precondition Required`]
 - `If-Match` needs a **strong** ETag. One that starts with `W/` is weak and [never matches][9110-if-match].
 - A `412` after a retry can come from your own first attempt, which worked and changed the version. Load the resource and compare before you report a conflict.
 
+## Simultaneous requests: when a key isn't enough
+
+Two people share an account with 500 pesos. Both withdraw 500 at the same moment. These are two real withdrawals with two different keys, so a key doesn't stop either of them.
+
+The danger is in checking and saving separately. Both requests read 500, both see enough money, and both pay out. The fix is to check and subtract in one statement:
+
+```sql
+UPDATE accounts
+SET balance = balance - 500
+WHERE id = 7 AND balance >= 500;
+```
+
+In PostgreSQL, the second `UPDATE` waits for the first transaction to finish and then [checks the condition again][pg-iso] with the new balance. It finds too little money and changes no row. Your code must look at the number of changed rows: zero means that nothing was subtracted, so nothing may be paid out.
+
 ## Trade-offs and limits
 
 - **Not every endpoint needs keys.** If the client can choose the id, `PUT /payments/{id}` is idempotent without extra storage. Keys are for `POST` requests whose repeats would hurt.
@@ -301,6 +315,7 @@ An API can also insist on a condition by answering [`428 Precondition Required`]
 - `GET`, `HEAD`, `OPTIONS`, `QUERY`, `PUT` and `DELETE` are idempotent. `POST` and `PATCH` are not, unless you make them so.
 - An idempotency key labels one intention. Claim it in one step, before any money moves.
 - `If-Match` with an ETag protects changes made by other people.
+- Keys stop repeats. To stop two different requests from spending the same money, check and change it in one statement.
 
 ## Exercises
 
@@ -344,7 +359,7 @@ All sources were opened on 26 December 2026.
 - Stripe: [Idempotent requests][stripe-idem], [API v2 overview][stripe-v2], [Advanced error handling][stripe-500] and [Webhooks][stripe-webhooks]
 - [Adyen: API idempotency][adyen]
 - [PayPal: Idempotency][paypal]
-- [PostgreSQL: INSERT][pg-insert]
+- PostgreSQL: [INSERT][pg-insert] and [Transaction isolation][pg-iso]
 - [Brandur Leach: Implementing Stripe-like idempotency keys in Postgres][brandur], a personal article from 2017
 
 [9110-safe]: https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.1
@@ -378,4 +393,5 @@ All sources were opened on 26 December 2026.
 [adyen]: https://docs.adyen.com/development-resources/api-idempotency/#key-scope-and-validity-time
 [paypal]: https://developer.paypal.com/api/rest/reference/idempotency/
 [pg-insert]: https://www.postgresql.org/docs/current/sql-insert.html
+[pg-iso]: https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED
 [brandur]: https://brandur.org/idempotency-keys

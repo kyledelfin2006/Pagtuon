@@ -17,8 +17,7 @@ class RealContentTest {
         assertThat(first.firstStepAfterLesson()).isEqualTo("spot");
         assertThat(first.messages()).extracting(Message::channel).containsOnly(Channel.GROUP);
         assertThat(catalog.markdown(catalog.lesson("http-status-codes"))).startsWith("# HTTP status codes");
-        assertThat(catalog.scenarios()).extracting(Scenario::id)
-                .containsExactly("backend-001", "backend-002", "backend-003");
+        assertThat(catalog.scenarios()).extracting(Scenario::difficulty).as("easy scenarios come first").isSorted();
     }
 
     @Test
