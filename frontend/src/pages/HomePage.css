@@ -18,7 +18,7 @@
   padding: var(--space-24);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .next-title {
@@ -49,7 +49,7 @@
 .all-done svg {
   width: var(--avatar);
   height: var(--avatar);
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .all-top {
@@ -89,7 +89,7 @@
 
 .status {
   display: inline-flex;
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .done .status {

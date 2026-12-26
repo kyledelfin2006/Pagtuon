@@ -13,7 +13,7 @@
   padding: var(--space-32);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .profile-card .initial {

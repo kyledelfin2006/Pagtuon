@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client'
 import { messageOf } from '../api/useLoad'
 import { useSkipWhenLoggedIn } from '../api/useSkipWhenLoggedIn'
 import { Brand } from '../components/Brand'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { Field, PasswordField } from '../components/ui/Field'
@@ -70,6 +71,9 @@ export function AccountPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className="on-ground account-page">
       <title>{`${title} | Pagtuon`}</title>
+      <div className="account-theme">
+        <ThemeToggle />
+      </div>
       <main>
         <Link to="/" className="account-brand">
           <Brand />

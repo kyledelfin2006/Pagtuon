@@ -12,3 +12,8 @@
   height: var(--icon-large);
   margin-top: var(--space-4);
 }
+
+/* The word is black and the mark dark blue, so both turn white on dark. */
+:root[data-theme='dark'] .brand img {
+  filter: brightness(0) invert(1);
+}

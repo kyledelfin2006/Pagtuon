@@ -5,7 +5,7 @@
   gap: var(--space-8);
   min-height: var(--control-height);
   padding: var(--space-8) var(--space-24);
-  border: var(--border-strong) solid var(--color-blue);
+  border: var(--border-strong) solid var(--color-accent);
   border-radius: var(--radius-control);
   font-family: var(--font-heading);
   font-size: var(--text-body);
@@ -18,19 +18,19 @@
 
 .btn-primary,
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-blue);
-  color: var(--color-white);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .btn-primary:hover:not(:disabled) {
-  border-color: var(--color-blue-hover);
-  background: var(--color-blue-hover);
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
 }
 
 .btn-secondary,
 .btn-quiet {
   background: transparent;
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .btn-quiet {

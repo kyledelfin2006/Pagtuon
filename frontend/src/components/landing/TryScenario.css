@@ -22,7 +22,7 @@
 }
 
 .try-evidence .bubble {
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .try-log {
@@ -30,8 +30,9 @@
   gap: var(--space-8);
   padding: var(--space-16);
   border-radius: var(--radius-control);
-  background: var(--color-black);
-  color: var(--color-white);
+  border: var(--border) solid var(--color-panel-line);
+  background: var(--color-panel);
+  color: var(--color-on-panel);
   font-size: var(--text-caption);
 }
 
@@ -39,7 +40,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  color: var(--color-line);
+  color: var(--color-on-panel-muted);
 }
 
 .try-log figcaption svg {
@@ -56,7 +57,7 @@
   padding-inline: var(--space-4);
   border-radius: var(--space-4);
   background: var(--color-error);
-  color: var(--color-white);
+  color: var(--color-page);
 }
 
 .try-task {
@@ -108,8 +109,8 @@
   padding: var(--space-16);
   border: var(--border-strong) solid var(--color-control);
   border-radius: var(--radius-control);
-  background: var(--color-white);
-  color: var(--color-black);
+  background: var(--color-surface);
+  color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: var(--weight-medium);
@@ -119,7 +120,7 @@
 }
 
 .try-choice:hover {
-  border-color: var(--color-blue);
+  border-color: var(--color-accent);
   background: var(--color-tint);
 }
 

@@ -15,10 +15,10 @@
 
 .progress-bar::-webkit-progress-value {
   border-radius: var(--space-4);
-  background: var(--color-blue);
+  background: var(--color-accent);
 }
 
 .progress-bar::-moz-progress-bar {
   border-radius: var(--space-4);
-  background: var(--color-blue);
+  background: var(--color-accent);
 }

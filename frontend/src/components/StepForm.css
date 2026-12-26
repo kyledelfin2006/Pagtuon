@@ -22,7 +22,7 @@
   padding: var(--space-16) var(--space-24);
   border-top: var(--border) solid var(--color-line);
   border-radius: 0 0 var(--radius-card) var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .choices {
@@ -43,17 +43,17 @@
   padding: var(--space-12) var(--space-16);
   border: var(--border-strong) solid var(--color-control);
   border-radius: var(--radius-control);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-weight: var(--weight-medium);
   cursor: pointer;
 }
 
 .choices label:hover {
-  border-color: var(--color-blue);
+  border-color: var(--color-accent);
 }
 
 .choices label:has(:checked) {
-  border-color: var(--color-blue);
+  border-color: var(--color-accent);
   background: var(--color-tint);
 }
 
@@ -62,7 +62,7 @@
   width: var(--icon);
   height: var(--icon);
   margin: 0;
-  accent-color: var(--color-blue);
+  accent-color: var(--color-accent);
 }
 
 /* The whole row shows the focus, not only the small circle. */
@@ -71,7 +71,7 @@
 }
 
 .choices label:has(:focus-visible) {
-  outline: var(--focus-ring) solid var(--color-blue);
+  outline: var(--focus-ring) solid var(--color-accent);
   outline-offset: var(--border-strong);
 }
 
@@ -82,8 +82,9 @@ fieldset:disabled :is(.choices, .code-lines) label {
 .code-lines {
   overflow: hidden;
   border-radius: var(--radius-control);
-  background: var(--color-black);
-  color: var(--color-white);
+  border: var(--border) solid var(--color-panel-line);
+  background: var(--color-panel);
+  color: var(--color-on-panel);
 }
 
 .code-lines label {
@@ -99,20 +100,20 @@ fieldset:disabled :is(.choices, .code-lines) label {
 
 .code-lines label:has(:checked) {
   background: var(--color-tint);
-  color: var(--color-black);
+  color: var(--color-text);
 }
 
 .code-lines label:hover:not(:has(:checked)) {
-  background: var(--color-muted);
+  background: var(--color-panel-hover);
 }
 
 .code-lines label:has(:focus-visible) {
-  outline: var(--focus-ring) solid var(--color-white);
+  outline: var(--focus-ring) solid var(--color-on-panel);
   outline-offset: calc(-1 * var(--focus-ring));
 }
 
 .code-lines label:has(:checked:focus-visible) {
-  outline-color: var(--color-blue);
+  outline-color: var(--color-accent);
 }
 
 .code-lines code {
@@ -141,7 +142,7 @@ fieldset:disabled :is(.choices, .code-lines) label {
 
 .ordering li::before {
   content: counter(position);
-  color: var(--color-blue);
+  color: var(--color-accent);
   font-family: var(--font-heading);
   font-weight: var(--weight-heading);
 }

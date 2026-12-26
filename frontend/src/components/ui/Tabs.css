@@ -23,12 +23,12 @@
 
 .tabs button:hover:not(:disabled) {
   background: transparent;
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .tabs button[aria-pressed='true'] {
-  border-bottom-color: var(--color-blue);
-  color: var(--color-blue);
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .tabs button:focus-visible {

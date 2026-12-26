@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--space-24);
-  height: calc(100vh - var(--space-64) - var(--border));
+  height: calc(100vh - var(--header-offset));
   min-height: var(--workspace-min);
   max-width: var(--page-width);
   margin-inline: auto;
@@ -28,7 +28,7 @@
   overflow: hidden;
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .scenario > .chat {
@@ -92,7 +92,7 @@
 .finished > svg {
   width: var(--avatar);
   height: var(--avatar);
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .finished-links {
@@ -112,7 +112,7 @@
 @media (max-width: 60rem) {
   /* Keeps whatever has the focus clear of the bars at the top and bottom. */
   :root:has(.scenario) {
-    scroll-padding-block: var(--space-64) calc(var(--space-64) + var(--space-24));
+    scroll-padding-block: calc(var(--header-offset) + var(--space-64)) calc(var(--space-64) + var(--space-24));
   }
 
   .scenario {
@@ -129,7 +129,7 @@
 
   .view-switch {
     position: sticky;
-    top: 0;
+    top: var(--header-offset);
     z-index: 1;
     display: block;
     margin: 0 calc(-1 * var(--page-padding)) var(--space-16);

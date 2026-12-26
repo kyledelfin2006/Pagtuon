@@ -6,7 +6,7 @@
   padding: var(--space-24);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .card-icon {
@@ -16,7 +16,7 @@
   padding: var(--space-12);
   border-radius: var(--radius-control);
   background: var(--color-tint);
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .card-icon svg {
